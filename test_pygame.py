@@ -122,7 +122,6 @@ while running:
     # screen.blit(time_message, (400, 1100))
     
     keys = pygame.key.get_pressed()
-
     if keys[pygame.K_w]:
         player_mouv = (0, -1)
         way = "up"
@@ -174,34 +173,3 @@ while running:
     pygame.display.flip()
 
 pygame.quit()
-
-
-
-    # if keys[pygame.K_w]:
-    #     new_y = player_pos.y - 600 * dt
-    #     if new_y >= rect_pos.top:
-    #         player_pos.y -= 600 * dt
-    # if keys[pygame.K_s]:
-    #     new_y = player_pos.y + 600 * dt
-    #     if new_y + 40 <= rect_pos.bottom:
-    #         player_pos.y += 600 * dt
-    # if keys[pygame.K_a]:
-    #     new_x = player_pos.x - 600 * dt
-    #     if new_x >= rect_pos.left:
-    #         player_pos.x -= 600 * dt
-    # if keys[pygame.K_d]:
-    #     new_x = player_pos.x + 600 * dt
-    #     if new_x + 40 <= rect_pos.right:
-    #         player_pos.x += 600 * dt
-    # 
-    # 
-    # 
-    # 
-    #     # if keys[pygame.K_UP]:
-    #     circle_pos.y -= 250 * dt
-    # if keys[pygame.K_DOWN]:
-    #     circle_pos.y += 250 * dt
-    # if keys[pygame.K_LEFT]:
-    #     circle_pos.x -= 250 * dt
-    # if keys[pygame.K_RIGHT]:
-    #     circle_pos.x += 250 * dt
