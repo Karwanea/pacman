@@ -24,6 +24,138 @@ red_down_1 = pygame.transform.scale(import_image.img_red_down_1, (40, 40))
 red_down_2 = pygame.transform.scale(import_image.img_red_down_2, (40, 40))
 
 
+blue_right_1 = pygame.transform.scale(import_image.img_blue_right_1, (40, 40))
+blue_right_2 = pygame.transform.scale(import_image.img_blue_right_2, (40, 40))
+
+blue_left_1 = pygame.transform.scale(import_image.img_blue_left_1, (40, 40))
+blue_left_2 = pygame.transform.scale(import_image.img_blue_left_2, (40, 40))
+
+blue_up_1 = pygame.transform.scale(import_image.img_blue_up_1, (40, 40))
+blue_up_2 = pygame.transform.scale(import_image.img_blue_up_2, (40, 40))
+
+blue_down_1 = pygame.transform.scale(import_image.img_blue_down_1, (40, 40))
+blue_down_2 = pygame.transform.scale(import_image.img_blue_down_2, (40, 40))
+
+
+orange_right_1 = pygame.transform.scale(import_image.img_orange_right_1, (40, 40))
+orange_right_2 = pygame.transform.scale(import_image.img_orange_right_2, (40, 40))
+
+orange_left_1 = pygame.transform.scale(import_image.img_orange_left_1, (40, 40))
+orange_left_2 = pygame.transform.scale(import_image.img_orange_left_2, (40, 40))
+
+orange_up_1 = pygame.transform.scale(import_image.img_orange_up_1, (40, 40))
+orange_up_2 = pygame.transform.scale(import_image.img_orange_up_2, (40, 40))
+
+orange_down_1 = pygame.transform.scale(import_image.img_orange_down_1, (40, 40))
+orange_down_2 = pygame.transform.scale(import_image.img_orange_down_2, (40, 40))
+
+
+pink_right_1 = pygame.transform.scale(import_image.img_pink_right_1, (40, 40))
+pink_right_2 = pygame.transform.scale(import_image.img_pink_right_2, (40, 40))
+
+pink_left_1 = pygame.transform.scale(import_image.img_pink_left_1, (40, 40))
+pink_left_2 = pygame.transform.scale(import_image.img_pink_left_2, (40, 40))
+
+pink_up_1 = pygame.transform.scale(import_image.img_pink_up_1, (40, 40))
+pink_up_2 = pygame.transform.scale(import_image.img_pink_up_2, (40, 40))
+
+pink_down_1 = pygame.transform.scale(import_image.img_pink_down_1, (40, 40))
+pink_down_2 = pygame.transform.scale(import_image.img_pink_down_2, (40, 40))
+
+
+
+class GhostMouvement:
+
+    def __init__(self, 
+            
+    ):
+        self.red_right_1 = pygame.transform.scale(import_image.img_red_right_1, (40, 40))
+        self.red_right_2 = pygame.transform.scale(import_image.img_red_right_2, (40, 40))
+        self.red_left_1 = pygame.transform.scale(import_image.img_red_left_1, (40, 40))
+        self.red_left_2 = pygame.transform.scale(import_image.img_red_left_2, (40, 40))
+        self.red_up_1 = pygame.transform.scale(import_image.img_red_up_1, (40, 40))
+        self.red_up_2 = pygame.transform.scale(import_image.img_red_up_2, (40, 40))
+        self.red_down_1 = pygame.transform.scale(import_image.img_red_down_1, (40, 40))
+        self.red_down_2 = pygame.transform.scale(import_image.img_red_down_2, (40, 40))
+
+        self.blue_right_1 = pygame.transform.scale(import_image.img_blue_right_1, (40, 40))
+        self.blue_right_2 = pygame.transform.scale(import_image.img_blue_right_2, (40, 40))
+        self.blue_left_1 = pygame.transform.scale(import_image.img_blue_left_1, (40, 40))
+        self.blue_left_2 = pygame.transform.scale(import_image.img_blue_left_2, (40, 40))
+        self.blue_up_1 = pygame.transform.scale(import_image.img_blue_up_1, (40, 40))
+        self.blue_up_2 = pygame.transform.scale(import_image.img_blue_up_2, (40, 40))
+        self.blue_down_1 = pygame.transform.scale(import_image.img_blue_down_1, (40, 40))
+        self.blue_down_2 = pygame.transform.scale(import_image.img_blue_down_2, (40, 40))
+
+        self.orange_right_1 = pygame.transform.scale(import_image.img_orange_right_1, (40, 40))
+        self.orange_right_2 = pygame.transform.scale(import_image.img_orange_right_2, (40, 40))
+        self.orange_left_1 = pygame.transform.scale(import_image.img_orange_left_1, (40, 40))
+        self.orange_left_2 = pygame.transform.scale(import_image.img_orange_left_2, (40, 40))
+        self.orange_up_1 = pygame.transform.scale(import_image.img_orange_up_1, (40, 40))
+        self.orange_up_2 = pygame.transform.scale(import_image.img_orange_up_2, (40, 40))
+        self.orange_down_1 = pygame.transform.scale(import_image.img_orange_down_1, (40, 40))
+        self.orange_down_2 = pygame.transform.scale(import_image.img_orange_down_2, (40, 40))
+
+        self.pink_right_1 = pygame.transform.scale(import_image.img_pink_right_1, (40, 40))
+        self.pink_right_2 = pygame.transform.scale(import_image.img_pink_right_2, (40, 40))
+        self.pink_left_1 = pygame.transform.scale(import_image.img_pink_left_1, (40, 40))
+        self.pink_left_2 = pygame.transform.scale(import_image.img_pink_left_2, (40, 40))
+        self.pink_up_1 = pygame.transform.scale(import_image.img_pink_up_1, (40, 40))
+        self.pink_up_2 = pygame.transform.scale(import_image.img_pink_up_2, (40, 40))
+        self.pink_down_1 = pygame.transform.scale(import_image.img_pink_down_1, (40, 40))
+        self.pink_down_2 = pygame.transform.scale(import_image.img_pink_down_2, (40, 40))
+
+        self.ghost_pos_red = pygame.Vector2(400, 400)
+        self.ghost_pos_blue = pygame.Vector2(750, 400)
+        self.ghost_pos_orange = pygame.Vector2(400, 750)
+        self.ghost_pos_pink = pygame.Vector2(750, 750)
+
+        self.dt = clock.tick(60) / 1000
+
+        self.mouv_ghost_red = True
+        self.mouv_ghost_blue = False
+        self.mouv_ghost_orange = True
+        self.mouv_ghost_pink = False
+
+        self.anim_timer_ghost_red = 0
+        self.anim_timer_ghost_blue = 0
+        self.anim_timer_ghost_orange = 0
+        self.anim_timer_ghost_pink = 0
+
+    def switch_image(anim_timer_ghost, ghost_pos, mouv_ghost, version_1, version_2):
+        if anim_timer_ghost >= 2.0:
+            mouv_ghost = not mouv_ghost
+            anim_timer_ghost -= 2.0
+        # if ghost_pos == (0, 0):
+        #     anim_timer_ghost = 0
+        #     if not mouv_ghost:
+        #         mouv_ghost = not mouv_ghost
+        if mouv_ghost == True:
+            screen.blit(version_1, (ghost_pos))
+        if not mouv_ghost:
+            screen.blit(version_2, (ghost_pos))
+        return anim_timer_ghost, mouv_ghost
+
+    def draw_ghost_mouv(self):
+
+        self.anim_timer_ghost_red += dt
+        self.anim_timer_ghost_blue += dt
+        self.anim_timer_ghost_orange += dt
+        self.anim_timer_ghost_pink += dt
+
+        self.anim_timer_ghost_red, self.mouv_ghost_red = switch_image(self.anim_timer_ghost_red, self.ghost_pos_red, self.mouv_ghost_red, self.red_right_1, self.red_right_2)
+        self.anim_timer_ghost_blue, self.mouv_ghost_blue = switch_image(self.anim_timer_ghost_blue, self.ghost_pos_blue, self.mouv_ghost_blue, self.blue_right_1, self.blue_right_2)
+        self.anim_timer_ghost_orange, self.mouv_ghost_orange = switch_image(self.anim_timer_ghost_orange, self.ghost_pos_orange, self.mouv_ghost_orange, self.orange_right_1, self.orange_right_2)
+        self.anim_timer_ghost_pink, self.mouv_ghost_pink = switch_image(self.anim_timer_ghost_pink, self.ghost_pos_pink, self.mouv_ghost_pink, self.pink_right_1, self.pink_right_2)
+
+
+
+    def draw_ghost():
+
+
+        
+
+
 WINDOW_WIDTH = 1200
 WINDOW_HEIGHT = 1200
 
@@ -39,7 +171,13 @@ rect_pos = pygame.Rect(200, 200, 800, 800)
 
 player_pos = pygame.Vector2(200, 200)
 
-ghost_pos = pygame.Vector2(400, 400)
+ghost_pos_red = pygame.Vector2(400, 400)
+
+ghost_pos_blue = pygame.Vector2(750, 400)
+
+ghost_pos_orange = pygame.Vector2(400, 750)
+
+ghost_pos_pink = pygame.Vector2(750, 750)
 
 player_mouv = pygame.Vector2(1, 0)
 
@@ -71,7 +209,13 @@ mouv_ghost_pink = False
 
 anim_timer = 0
 
-anim_timer_ghost = 0
+anim_timer_ghost_red = 0
+
+anim_timer_ghost_blue = 0
+
+anim_timer_ghost_orange = 0
+
+anim_timer_ghost_pink = 0
 
 score = 0
 
@@ -160,14 +304,15 @@ while running:
     if not mouth_open:
         screen.blit(pac_ferme, (player_pos))
 
-    anim_timer_ghost += dt
+    anim_timer_ghost_red += dt
+    anim_timer_ghost_blue += dt
+    anim_timer_ghost_orange += dt
+    anim_timer_ghost_pink += dt
 
-    anim_timer_ghost, mouv_ghost_red = switch_image(anim_timer_ghost, ghost_pos, mouv_ghost_red, red_right_1, red_right_2)
-
-
-    # anim_timer_ghost, mouv_ghost_pink = switch_image(anim_timer_ghost, ghost_pos, mouv_ghost_pink, red_right_1, red_right_2)
-    # anim_timer_ghost, mouv_ghost_orange = switch_image(anim_timer_ghost, ghost_pos, mouv_ghost_orange, red_right_1, red_right_2)
-    # anim_timer_ghost, mouv_ghost_blue = switch_image(anim_timer_ghost, ghost_pos, mouv_ghost_blue, red_right_1, red_right_2)
+    anim_timer_ghost_red, mouv_ghost_red = switch_image(anim_timer_ghost_red, ghost_pos_red, mouv_ghost_red, red_right_1, red_right_2)
+    anim_timer_ghost_blue, mouv_ghost_blue = switch_image(anim_timer_ghost_blue, ghost_pos_blue, mouv_ghost_blue, blue_right_1, blue_right_2)
+    anim_timer_ghost_orange, mouv_ghost_orange = switch_image(anim_timer_ghost_orange, ghost_pos_orange, mouv_ghost_orange, orange_right_1, orange_right_2)
+    anim_timer_ghost_pink, mouv_ghost_pink = switch_image(anim_timer_ghost_pink, ghost_pos_pink, mouv_ghost_pink, pink_right_1, pink_right_2)
 
 
     pygame.display.flip()

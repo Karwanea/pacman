@@ -1,5 +1,6 @@
 import pygame
 from pygame import Surface
+# from play_game import PlayGame
 
 
 class Button:
@@ -40,14 +41,15 @@ class Button:
 
 
 
-class Playgame:
+class InputUser:
     def __init__(self,
-                    width, height
+                width, height
     ):
         pygame.init()
+
         self.lenght_user = 10
         self.text_write = ""
-        self.keyboard_actif = False
+        self.keyboard_actif = True
         self.too_many_caractere = False
         self.width = width
         self.height = height
@@ -60,31 +62,64 @@ class Playgame:
         self.enter_text_pos= self.enter_text.get_rect(center=(self.middle_x, self.middle_y - 100))
         self.rect_enter_user = pygame.Rect(self.rect_middle_x, self.rect_middle_y, 400, 80)
         self.start_line = ()
-        self.end_line = 
+        self.end_line = ()
         self.finished = False
-        self.ticks = pygame.time.get_ticks()
+        self.score = 0
+
 
 
     def handle_events(self, event):
         if event.type == pygame.KEYDOWN:
+            print(event.key, repr(event.unicode))
             if event.key == pygame.K_BACKSPACE:
                 self.text_write = self.text_write[:-1]
-            elif event.unicode.isalpha() and self.keyboard_actif and not self.too_many_caractere:
-                self.text_write += event.unicode
+                if self.too_many_caractere == True:
+                    self.too_many_caractere = False
+            # elif event.unicode.isalpha() and self.keyboard_actif and not self.too_many_caractere:
+            #     self.text_write += event.unicode
             elif event.unicode.isalnum() and self.keyboard_actif and not self.too_many_caractere:
                 self.text_write += event.unicode
             elif event.key == pygame.K_SPACE and self.keyboard_actif and not self.too_many_caractere:
-                self.text_write += event.key
+                self.text_write += " "
             if len(self.text_write) == self.lenght_user:
                 self.too_many_caractere = True
+            if len(self.text_write) >= 1 and event.key == pygame.K_KP_ENTER:
+                self.finished = True
 
-        if event.type == pygame.MOUSEBUTTONDOWN:
-            if event.button == 1:
-                mouse_x, mouse_y = event.pos
-                if self.rect_enter_user.left <= mouse_x <= self.rect_enter_user.right and self.rect_enter_user.top <= mouse_y <= self.rect_enter_user.bottom:
-                    self.keyboard_actif = True
-                else: 
-                    self.keyboard_actif = False
+
+    def handle_events(self, event):
+        if event.type == pygame.KEYDOWN:
+            print("KEYDOWN :", event.key, repr(event.unicode))
+
+            if event.key == pygame.K_BACKSPACE:
+                self.text_write = self.text_write[:-1]
+
+            elif self.keyboard_actif and len(self.text_write) < self.lenght_user:
+
+                if event.key == pygame.K_SPACE:
+                    self.text_write += " "
+
+                elif event.unicode.isalnum():
+                    self.text_write += event.unicode
+
+            self.too_many_caractere = (
+                len(self.text_write) >= self.lenght_user
+            )
+
+            if len(self.text_write) >= 1 and event.key in (
+                pygame.K_RETURN, pygame.K_KP_ENTER
+            ):
+                self.finished = True
+
+            
+
+        # if event.type == pygame.MOUSEBUTTONDOWN:
+        #     if event.button == 1:
+        #         mouse_x, mouse_y = event.pos
+        #         if self.rect_enter_user.left <= mouse_x <= self.rect_enter_user.right and self.rect_enter_user.top <= mouse_y <= self.rect_enter_user.bottom:
+        #             self.keyboard_actif = True
+        #         else: 
+        #             self.keyboard_actif = False
 
 
     def draw_play_game(self, screen):
@@ -95,8 +130,12 @@ class Playgame:
             self.text_write_font = font.render(self.text_write, True, "grey")
             self.text_write_pos = self.text_write_font.get_rect(center=(self.middle_x, self.middle_y))
             screen.blit(self.text_write_font, self.text_write_pos)
-            if self.ticks >= 0.2:
-                pygame.draw.line(screen, "grey", self.rect_enter_user.left, self.rect_enter_user.right, 1)
+            self.start_line = self.text_write_pos.topright
+            self.end_line = self.text_write_pos.bottomright
+            self.score = (pygame.time.get_ticks() // 1000) % 2
+            if self.score == 0:
+                pygame.draw.line(screen, "grey",  self.start_line, self.end_line, 1)
+
 
             
                 
@@ -109,9 +148,11 @@ class Game:
     ):
 
         pygame.init()
+        pygame.key.set_repeat(500, 50)
         self.width = WINDOW_WIDTH
         self.height = WINDOW_HEIGHT
         self.playgame = None
+        self.input_user = None
         self.username = ""
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.clock = pygame.time.Clock()
@@ -157,16 +198,20 @@ class Game:
 
             if self.state == "menu_screen":
                 if self.play_button.is_clicked(event):
-                    self.playgame = Playgame(self.width, self.height)
+                    self.input_user = InputUser(self.width, self.height)
                     self.state = "user_input"
                 elif self.score_button.is_clicked(event):
                     self.state = "high_score_screen"
 
             if self.state == "user_input":
-                self.playgame.handle_events(event)
-                if self.playgame.finished:
-                    self.username = self.playgame.text_write
+                self.input_user.handle_events(event)
+                if self.input_user.finished:
+                    self.username = self.input_user.text_write
                     self.state = "play_game_screen"
+
+            # if self.state == "play_game_screen":
+            #     self.playgame = PlayGame(self.width, self.height)
+
 
 
 
@@ -180,7 +225,7 @@ class Game:
             elif self.state == "high_score_screen":
                 self.draw_high_score()
             elif self.state == "user_input":
-                self.playgame.draw_play_game(self.screen)
+                self.input_user.draw_play_game(self.screen)
             pygame.display.flip()
             self.clock.tick(60)
         pygame.quit()
