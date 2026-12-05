@@ -1,6 +1,6 @@
 import pygame
 from pygame import Surface
-# from play_game import PlayGame
+from test_pygame import GhostMouvement
 
 
 class Button:
@@ -209,8 +209,9 @@ class Game:
                     self.username = self.input_user.text_write
                     self.state = "play_game_screen"
 
-            # if self.state == "play_game_screen":
-            #     self.playgame = PlayGame(self.width, self.height)
+            if self.state == "play_game_screen":
+                # self.playgame = GhostMouvement(self.width, self.height)
+                self.playgame = GhostMouvement(self.screen)
 
 
 
@@ -226,6 +227,12 @@ class Game:
                 self.draw_high_score()
             elif self.state == "user_input":
                 self.input_user.draw_play_game(self.screen)
+            elif self.state == "play_game_screen":
+                red_direction = (0, -1)
+                blue_direction = (0, 1)
+                orange_direction = (-1, 0)
+                pink_direction = (1, 0)
+                self.playgame.draw_ghost(red_direction, blue_direction, orange_direction, pink_direction)
             pygame.display.flip()
             self.clock.tick(60)
         pygame.quit()
