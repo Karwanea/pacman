@@ -1,6 +1,6 @@
 import pygame
 from pygame import Surface
-from test_pygame import GhostMouvement
+from pac_ghost_mouv import FirstMaze
 
 
 class Button:
@@ -40,7 +40,6 @@ class Button:
             screen.blit(self.little_text, self.little_text_pos)
 
 
-
 class InputUser:
     def __init__(self,
                 width, height
@@ -67,7 +66,6 @@ class InputUser:
         self.score = 0
 
 
-
     def handle_events(self, event):
         if event.type == pygame.KEYDOWN:
             print(event.key, repr(event.unicode))
@@ -83,33 +81,33 @@ class InputUser:
                 self.text_write += " "
             if len(self.text_write) == self.lenght_user:
                 self.too_many_caractere = True
-            if len(self.text_write) >= 1 and event.key == pygame.K_KP_ENTER:
+            if len(self.text_write) >= 1 and event.key == pygame.K_RETURN:
                 self.finished = True
 
 
-    def handle_events(self, event):
-        if event.type == pygame.KEYDOWN:
-            print("KEYDOWN :", event.key, repr(event.unicode))
+    # def handle_events(self, event):
+    #     if event.type == pygame.KEYDOWN:
+    #         print("KEYDOWN :", event.key, repr(event.unicode))
 
-            if event.key == pygame.K_BACKSPACE:
-                self.text_write = self.text_write[:-1]
+    #         if event.key == pygame.K_BACKSPACE:
+    #             self.text_write = self.text_write[:-1]
 
-            elif self.keyboard_actif and len(self.text_write) < self.lenght_user:
+    #         elif self.keyboard_actif and len(self.text_write) < self.lenght_user:
 
-                if event.key == pygame.K_SPACE:
-                    self.text_write += " "
+    #             if event.key == pygame.K_SPACE:
+    #                 self.text_write += " "
 
-                elif event.unicode.isalnum():
-                    self.text_write += event.unicode
+    #             elif event.unicode.isalnum():
+    #                 self.text_write += event.unicode
 
-            self.too_many_caractere = (
-                len(self.text_write) >= self.lenght_user
-            )
+    #         self.too_many_caractere = (
+    #             len(self.text_write) >= self.lenght_user
+    #         )
 
-            if len(self.text_write) >= 1 and event.key in (
-                pygame.K_RETURN, pygame.K_KP_ENTER
-            ):
-                self.finished = True
+    #         if len(self.text_write) >= 1 and event.key in (
+    #             pygame.K_RETURN, pygame.K_KP_ENTER
+    #         ):
+    #             self.finished = True
 
             
 
@@ -137,16 +135,10 @@ class InputUser:
                 pygame.draw.line(screen, "grey",  self.start_line, self.end_line, 1)
 
 
-            
-                
-
-
 class Game:
     def __init__(self,
             WINDOW_WIDTH, WINDOW_HEIGHT
-            
     ):
-
         pygame.init()
         pygame.key.set_repeat(500, 50)
         self.width = WINDOW_WIDTH
@@ -195,7 +187,6 @@ class Game:
                 if self.state == "user_input" and event.key == pygame.K_ESCAPE:
                     self.state = "menu_screen"
 
-
             if self.state == "menu_screen":
                 if self.play_button.is_clicked(event):
                     self.input_user = InputUser(self.width, self.height)
@@ -208,13 +199,13 @@ class Game:
                 if self.input_user.finished:
                     self.username = self.input_user.text_write
                     self.state = "play_game_screen"
+                    self.playgame = FirstMaze(self.screen)
+                    # self.playgame = GhostMouvement(self.screen)
+                    # self.playgame.han, PacMan(self.screen)
 
-            if self.state == "play_game_screen":
+            # if self.state == "play_game_screen":
                 # self.playgame = GhostMouvement(self.width, self.height)
-                self.playgame = GhostMouvement(self.screen)
-
-
-
+                # self.playgame = GhostMouvement(self.screen)
 
 
     def run(self) -> None:
@@ -228,15 +219,16 @@ class Game:
             elif self.state == "user_input":
                 self.input_user.draw_play_game(self.screen)
             elif self.state == "play_game_screen":
-                red_direction = (0, -1)
-                blue_direction = (0, 1)
-                orange_direction = (-1, 0)
-                pink_direction = (1, 0)
-                self.playgame.draw_ghost(red_direction, blue_direction, orange_direction, pink_direction)
+                self.playgame.maze_limite()
+                # self.playgame.
+                # red_direction = (0, -1)
+                # blue_direction = (0, 1)
+                # orange_direction = (-1, 0)
+                # pink_direction = (1, 0)
+                # self.playgame.draw_ghost(red_direction, blue_direction, orange_direction, pink_direction)
             pygame.display.flip()
             self.clock.tick(60)
         pygame.quit()
-
 
 
 if __name__ == "__main__":

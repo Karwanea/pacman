@@ -1,8 +1,8 @@
 import pygame
 
 
-img_pac_droite = pygame.image.load("./image/pac_droite.jpg")
-img_pac_ferme = pygame.image.load("./image/pac_ferme.jpg")
+img_pac_open = pygame.image.load("./image/pac_open.png")
+img_pac_close = pygame.image.load("./image/pac_close.png")
 
 
 img_red_right_1 = pygame.image.load("./image/red_right_1.png")
