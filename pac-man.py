@@ -159,6 +159,8 @@ class Game:
         self.title_score_pos = self.title_score.get_rect(center=(self.middle_x, self.middle_y - 300))
         self.play_button = Button("PLAY GAME", (self.middle_x, 600))
         self.score_button = Button("HIGH SCORES", (self.middle_x, 800))
+        self.pacman_mode = False
+        self.ghost_mode = False
 
 
     def draw_menu(self):

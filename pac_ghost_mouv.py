@@ -5,11 +5,12 @@ import import_image
 class GhostMouvement:
 
     def __init__(self, 
-            screen
+            screen, cheat_mode
     ):
         pygame.init()
         clock = pygame.time.Clock()
         self.screen = screen
+        self.cheat_mode = cheat_mode
         self.red_right_1 = pygame.transform.scale(import_image.img_red_right_1, (40, 40))
         self.red_right_2 = pygame.transform.scale(import_image.img_red_right_2, (40, 40))
         self.red_left_1 = pygame.transform.scale(import_image.img_red_left_1, (40, 40))
@@ -53,6 +54,8 @@ class GhostMouvement:
 
         self.dt = clock.tick(60) / 1000
 
+        self.speed = 100
+
         self.mouv_ghost_red = True
         self.mouv_ghost_blue = False
         self.mouv_ghost_orange = True
@@ -76,66 +79,64 @@ class GhostMouvement:
 
 
     def draw_ghost(self, red_direction, blue_direction, orange_direction, pink_direction):
+        if self.cheat_mode.ghost_mode == True:
+            red_direction = (0, 0)
+            blue_direction = (0, 0)
+            orange_direction = (0, 0)
+            pink_direction = (0, 0)
+
         self.anim_timer_ghost_red += self.dt
         self.anim_timer_ghost_blue += self.dt
         self.anim_timer_ghost_orange += self.dt
         self.anim_timer_ghost_pink += self.dt
         if red_direction == (0, -1):
-            way = "up"
             self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghost_pos_red, self.mouv_ghost_red, self.red_up_1, self.red_up_2)
         elif red_direction == (0, 1):
-            way = "down"
             self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghost_pos_red, self.mouv_ghost_red, self.red_down_1, self.red_down_2)
         elif red_direction == (-1, 0):
-            way = "left"
             self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghost_pos_red, self.mouv_ghost_red, self.red_left_1, self.red_left_2)
         elif red_direction == (1, 0):
-            way = "right"
             self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghost_pos_red, self.mouv_ghost_red, self.red_right_1, self.red_right_2)
+        elif red_direction == (0, 0):
+            self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghost_pos_red, self.mouv_ghost_red, self.red_up_1, self.red_up_2)
 
         if blue_direction == (0, -1):
-            way = "up"
             self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghost_pos_blue, self.mouv_ghost_blue, self.blue_up_1, self.blue_up_2)
         elif blue_direction == (0, 1):
-            way = "down"
             self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghost_pos_blue, self.mouv_ghost_blue, self.blue_down_1, self.blue_down_2)
         elif blue_direction == (-1, 0):
-            way = "left"
             self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghost_pos_blue, self.mouv_ghost_blue, self.blue_left_1, self.blue_left_2)
         elif blue_direction == (1, 0):
-            way = "right"
             self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghost_pos_blue, self.mouv_ghost_blue, self.blue_right_1, self.blue_right_2)
-
+        elif blue_direction == (0, 0):
+            self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghost_pos_blue, self.mouv_ghost_blue, self.blue_up_1, self.blue_up_2)
+        
         if orange_direction == (0, -1):
-            way = "up"
             self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghost_pos_orange, self.mouv_ghost_orange, self.orange_up_1, self.orange_up_2)
         elif orange_direction == (0, 1):
-            way = "down"
             self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghost_pos_orange, self.mouv_ghost_orange, self.orange_down_1, self.orange_down_2)
         elif orange_direction == (-1, 0):
-            way = "left"
             self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghost_pos_orange, self.mouv_ghost_orange, self.orange_left_1, self.orange_left_2)
         elif orange_direction == (1, 0):
-            way = "right"
             self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghost_pos_orange, self.mouv_ghost_orange, self.orange_right_1, self.orange_right_2)
+        elif orange_direction == (0, 0):
+            self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghost_pos_orange, self.mouv_ghost_orange, self.orange_up_1, self.orange_up_2)
         
         if pink_direction == (0, -1):
-            way = "up"
             self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghost_pos_pink, self.mouv_ghost_pink, self.pink_up_1, self.pink_up_2)
         elif pink_direction == (0, 1):
-            way = "down"
             self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghost_pos_pink, self.mouv_ghost_pink, self.pink_down_1, self.pink_down_2)
         elif pink_direction == (-1, 0):
-            way = "left"
             self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghost_pos_pink, self.mouv_ghost_pink, self.pink_left_1, self.pink_left_2)
         elif pink_direction == (1, 0):
-            way = "right"
             self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghost_pos_pink, self.mouv_ghost_pink, self.pink_right_1, self.pink_right_2)
+        elif pink_direction == (0, 0):
+            self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghost_pos_pink, self.mouv_ghost_pink, self.pink_up_1, self.pink_up_2)
 
 
 class PacMan:
     def __init__(self,
-            screen
+            screen, cheat_mode, lifes
     ):
         self.screen = screen
         clock = pygame.time.Clock()
@@ -150,6 +151,9 @@ class PacMan:
         self.pac_top = pygame.transform.rotate(self.pac_open, 90)
         self.pac_bottom = pygame.transform.rotate(self.pac_open, 270)
         self.mouth_open = True
+        self.cheat_mode = cheat_mode
+        self.lifes = lifes
+        self.speed = 100
         self.direction_pac = {
             "right": self.pac_right, "left": self.pac_left, "up": self.pac_top, "bottom": self.pac_bottom, "False": self.pac_close
         }
@@ -174,29 +178,79 @@ class PacMan:
 
     def pacman_nouvement(self):
         self.handle_events()
-        target = self.player_pos + (pygame.Vector2(self.player_mouv) * 100 * self.dt)
-        real_target_x = max(203, min(target.x ,957))
-        real_target_y = max(203, min(target.y ,957))
+        if self.cheat_mode.pacman_mode == True:
+            self.speed = 200
+        else :
+            self.speed = 100
+            # self.lifes += 5
+        if self.lifes >= 1:
+            target = self.player_pos + (pygame.Vector2(self.player_mouv) * self.speed * self.dt)
+            real_target_x = max(203, min(target.x ,957))
+            real_target_y = max(203, min(target.y ,957))
 
-        real_mouv = pygame.Vector2(real_target_x, real_target_y)
+            real_mouv = pygame.Vector2(real_target_x, real_target_y)
 
-        if target.x != real_target_x or target.y != real_target_y:
-            self.player_mouv = pygame.Vector2(0, 0)
+            if target.x != real_target_x or target.y != real_target_y:
+                self.player_mouv = pygame.Vector2(0, 0)
 
-        self.player_pos = real_mouv
+            self.player_pos = real_mouv
 
-        self.anim_timer += self.dt
-        if self.anim_timer >= 0.2:
-            self.mouth_open = not self.mouth_open
-            self.anim_timer -= 0.2
-        if self.player_mouv == (0, 0):
-            self.anim_timer = 0
-            if not self.mouth_open:
+            self.anim_timer += self.dt
+            if self.anim_timer >= 0.2:
                 self.mouth_open = not self.mouth_open
-        if self.mouth_open == True:
-            self.screen.blit(self.direction_pac[self.way], (self.player_pos))
-        if not self.mouth_open:
-            self.screen.blit(self.pac_close, (self.player_pos))
+                self.anim_timer -= 0.2
+            if self.player_mouv == (0, 0):
+                self.anim_timer = 0
+                if not self.mouth_open:
+                    self.mouth_open = not self.mouth_open
+            if self.mouth_open == True:
+                self.screen.blit(self.direction_pac[self.way], (self.player_pos))
+            if not self.mouth_open:
+                self.screen.blit(self.pac_close, (self.player_pos))
+
+
+class CheatMode:
+    def __init__(self,
+            
+    ):
+        self.ghost_mode = False
+        self.pacman_mode = False
+        self.level_mode = 0
+        self.cheat_pressed = False
+        self.minus_level = False
+        self.plus_level = False
+
+
+    def handle_events(self):
+        keys = pygame.key.get_pressed()
+        if self.minus_level == False and keys[pygame.K_KP_MINUS]:
+            self.minus_level = True
+        if self.plus_level == False and keys[pygame.K_KP_PLUS]:
+            self.plus_level = True
+        if self.cheat_pressed == False and keys[pygame.K_KP_ENTER]:
+            self.cheat_pressed = True
+        elif self.cheat_pressed == True and keys[pygame.K_KP_ENTER]:
+            self.cheat_pressed = False
+
+        # for event in pygame.event.get():
+        #     if event.type == pygame.KEYDOWN:
+        #         if self.cheat_pressed == False and event.key == pygame.K_KP_ENTER:
+        #             self.cheat_pressed = True
+        #         elif self.cheat_pressed == True and event.key == pygame.K_KP_ENTER:
+        #             self.cheat_pressed = False
+        
+
+
+    def cheat_activate(self):
+        self.handle_events()
+        if self.minus_level == True:
+            self.level_mode = -1
+        if self.plus_level == True:
+            self.level_mode = 1
+        if self.cheat_pressed == True:
+            self.ghost_mode = True
+            self.pacman_mode = True
+        return self.level_mode, self.ghost_mode, self.pacman_mode
 
 
 class FirstMaze:
@@ -204,8 +258,11 @@ class FirstMaze:
         screen
     ):
         self.screen = screen
-        self.pacman = PacMan(self.screen)
-        self.ghost_mouvement = GhostMouvement(self.screen)
+        self.lifes = 3
+        self.cheat_mode = CheatMode() 
+        self.pacman = PacMan(self.screen, self.cheat_mode, self.lifes)
+        self.ghost_mouvement = GhostMouvement(self.screen, self.cheat_mode)
+        
         self.MAZE_WIDTH = 800
         self.MAZE_HEIGHT = 800
         self.middle_x = self.screen.get_width() / 2
@@ -218,6 +275,8 @@ class FirstMaze:
     def maze_limite(self):
         pygame.draw.circle(self.screen, "red", self.circle_pos, 40)
         pygame.draw.rect(self.screen, "red", self.rect_pos, 2)
+        # self.level_mode, self.ghost_mode, self.pacman_mode = self.cheat_mode.cheat_activate()
+        self.cheat_mode.cheat_activate()
         self.pacman.pacman_nouvement()
         red_direction = (0, -1)
         blue_direction = (0, 1)
@@ -226,20 +285,5 @@ class FirstMaze:
         self.ghost_mouvement.draw_ghost(red_direction, blue_direction, orange_direction, pink_direction)
 
 
-    # score = 0
 
-    # time = 0
 
-    # font = pygame.font.Font(None, 20)
-
-    # score += dt
-
-    # time += dt / 100
-
-    # score_message = font.render(f"SCORE : {round(score)}", True, "white")
-
-    # time_message = font.render(f"time : {time}", True, "white")
-    
-    # screen.blit(score_message, (200, 1100))
-
-    # screen.blit(time_message, (400, 1100))
