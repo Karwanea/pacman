@@ -163,6 +163,19 @@ def pacgum_special(pacgum_pos, maze):
     return super_pacgum
 
 
+def eat_pacgum(player_pos, pacgum_pos, super_pacgum_pos, score):
+    if player_pos in pacgum_pos:
+        pacgum_pos.remove(player_pos)
+        score += 10
+
+        if player_pos in super_pacgum_pos:
+            super_pacgum_pos.remove(player_pos)
+            score += 40
+
+    return pacgum_pos, super_pacgum_pos, score
+
+
+
 def info_walls(maze, player_x, player_y):
     walls = maze[player_y][player_x]
 
@@ -312,7 +325,7 @@ def main() -> None:
     pacgum_pos, super_pacgum_pos = pacgum_positions(maze)
 
     player_image = pygame.transform.scale(
-        import_image.img_pac_droite, (40, 40)
+        import_image.img_pac_open, (40, 40)
     )
 
     entry_x, entry_y = generator.maze_entry
@@ -323,7 +336,7 @@ def main() -> None:
     all_walls = pacman_walls(maze)
 
     pac_ferme = pygame.transform.scale(
-        import_image.img_pac_ferme, (40, 40)
+        import_image.img_pac_close, (40, 40)
     )
 
     pac_right = pygame.transform.rotate(player_image, 0)
@@ -346,6 +359,8 @@ def main() -> None:
     dt = clock.tick(60) / 1000
 
     reference_pos = (player_x, player_y)
+
+    score = 0
 
     running = True
 
@@ -371,6 +386,13 @@ def main() -> None:
         player_x, player_y, maze_x, maze_y, way, reference_pos = move_pacman(
             player_x, player_y, maze_x, maze_y,
             way, next_way, all_walls, dt, reference_pos
+        )
+
+        pacgum_pos, super_pacgum_pos, score = eat_pacgum(
+            (maze_x, maze_y),
+            pacgum_pos,
+            super_pacgum_pos,
+            score
         )
 
         draw_maze(screen, maze)
