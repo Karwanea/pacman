@@ -135,6 +135,41 @@ class InputUser:
                 pygame.draw.line(screen, "grey",  self.start_line, self.end_line, 1)
 
 
+
+class PauseScreen:
+    def __init__(self,
+            screen, WINDOW_WIDTH, WINDOW_HEIGHT
+    ):
+        self.screen = screen
+        self.width = WINDOW_WIDTH
+        self.height = WINDOW_HEIGHT
+        self.middle_y = self.height // 2
+        self.middle_x = self.width // 2
+        font = pygame.font.Font(None, 150)
+        self.title_quit = font.render("QUIT? Y/N", True, "white")
+        self.title_quit_pos = self.title_quit.get_rect(center=(self.middle_x, self.middle_y))
+        self.confirmation = None
+
+
+    def handle_events(self, event):
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_y:
+                self.confirmation = True
+            elif event.key == pygame.K_n:
+                self.confirmation = False
+
+    def draw_pause(self):
+        # self.handle_events()
+        self.screen.blit(self.title_quit, self.title_quit_pos)
+        return self.confirmation
+
+
+
+    
+
+
+
+
 class Game:
     def __init__(self,
             WINDOW_WIDTH, WINDOW_HEIGHT
@@ -145,6 +180,9 @@ class Game:
         self.height = WINDOW_HEIGHT
         self.playgame = None
         self.input_user = None
+        self.pause_screen = None
+        self.pause_state = False
+        self.confirmation = None
         self.username = ""
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.clock = pygame.time.Clock()
@@ -184,10 +222,14 @@ class Game:
                     self.running = False
                 if self.state == "high_score_screen" and event.key == pygame.K_ESCAPE:
                     self.state = "menu_screen"
-                if self.state == "play_game_screen" and event.key == pygame.K_ESCAPE:
-                    self.state = "menu_screen"
+                # if self.state == "play_game_screen" and event.key == pygame.K_ESCAPE:
+                #     self.state = "menu_screen"
                 if self.state == "user_input" and event.key == pygame.K_ESCAPE:
                     self.state = "menu_screen"
+                if self.state == "play_game_screen" and event.key == pygame.K_ESCAPE:
+                    self.state = "pause_screen"
+                    self.pause_screen = PauseScreen(self.screen, self.width, self.height)
+                    self.pause_state = True
 
             if self.state == "menu_screen":
                 if self.play_button.is_clicked(event):
@@ -201,14 +243,12 @@ class Game:
                 if self.input_user.finished:
                     self.username = self.input_user.text_write
                     self.state = "play_game_screen"
-                    self.playgame = FirstMaze(self.screen)
-                    # self.playgame = GhostMouvement(self.screen)
-                    # self.playgame.han, PacMan(self.screen)
+                    self.playgame = FirstMaze(self.screen, self.pause_state)
+                    self.confirmation = None
 
-            # if self.state == "play_game_screen":
-                # self.playgame = GhostMouvement(self.width, self.height)
-                # self.playgame = GhostMouvement(self.screen)
 
+            if self.state == "pause_screen" and self.confirmation == None:
+                self.pause_screen.handle_events(event)
 
     def run(self) -> None:
         while self.running:
@@ -222,12 +262,16 @@ class Game:
                 self.input_user.draw_play_game(self.screen)
             elif self.state == "play_game_screen":
                 self.playgame.maze_limite()
-                # self.playgame.
-                # red_direction = (0, -1)
-                # blue_direction = (0, 1)
-                # orange_direction = (-1, 0)
-                # pink_direction = (1, 0)
-                # self.playgame.draw_ghost(red_direction, blue_direction, orange_direction, pink_direction)
+            elif self.state == "pause_screen":
+                self.playgame.maze_limite()
+                self.confirmation = self.pause_screen.draw_pause()
+                if self.confirmation == True:
+                    self.state = "menu_screen"
+                    self.pause_state = False
+                elif self.confirmation == False:
+                    self.state = "play_game_screen"
+                    self.pause_state = False
+
             pygame.display.flip()
             self.clock.tick(60)
         pygame.quit()

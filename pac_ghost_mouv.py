@@ -5,12 +5,13 @@ import import_image
 class GhostMouvement:
 
     def __init__(self, 
-            screen, cheat_mode
+            screen, cheat_mode, pause_state
     ):
         pygame.init()
         clock = pygame.time.Clock()
         self.screen = screen
         self.cheat_mode = cheat_mode
+        self.pause_state = pause_state
         self.red_right_1 = pygame.transform.scale(import_image.img_red_right_1, (40, 40))
         self.red_right_2 = pygame.transform.scale(import_image.img_red_right_2, (40, 40))
         self.red_left_1 = pygame.transform.scale(import_image.img_red_left_1, (40, 40))
@@ -78,6 +79,7 @@ class GhostMouvement:
         return anim_timer_ghost, mouv_ghost
 
 
+
     def draw_ghost(self, red_direction, blue_direction, orange_direction, pink_direction):
         if self.cheat_mode.ghost_mode == True:
             red_direction = (0, 0)
@@ -136,9 +138,10 @@ class GhostMouvement:
 
 class PacMan:
     def __init__(self,
-            screen, cheat_mode, lifes
+            screen, cheat_mode, lifes, pause_state
     ):
         self.screen = screen
+        self.pause_state = pause_state
         clock = pygame.time.Clock()
         self.dt = clock.tick(60) / 1000
         self.anim_timer = 0
@@ -203,10 +206,11 @@ class PacMan:
                 self.anim_timer = 0
                 if not self.mouth_open:
                     self.mouth_open = not self.mouth_open
-            if self.mouth_open == True:
-                self.screen.blit(self.direction_pac[self.way], (self.player_pos))
-            if not self.mouth_open:
-                self.screen.blit(self.pac_close, (self.player_pos))
+            if self.pause_state == False:
+                if self.mouth_open == True:
+                    self.screen.blit(self.direction_pac[self.way], (self.player_pos))
+                if not self.mouth_open:
+                    self.screen.blit(self.pac_close, (self.player_pos))
 
 
 class CheatMode:
@@ -229,16 +233,8 @@ class CheatMode:
             self.plus_level = True
         if self.cheat_pressed == False and keys[pygame.K_KP_ENTER]:
             self.cheat_pressed = True
-        elif self.cheat_pressed == True and keys[pygame.K_KP_ENTER]:
+        elif self.cheat_pressed == True and keys[pygame.K_KP_PERIOD]:
             self.cheat_pressed = False
-
-        # for event in pygame.event.get():
-        #     if event.type == pygame.KEYDOWN:
-        #         if self.cheat_pressed == False and event.key == pygame.K_KP_ENTER:
-        #             self.cheat_pressed = True
-        #         elif self.cheat_pressed == True and event.key == pygame.K_KP_ENTER:
-        #             self.cheat_pressed = False
-        
 
 
     def cheat_activate(self):
@@ -250,19 +246,23 @@ class CheatMode:
         if self.cheat_pressed == True:
             self.ghost_mode = True
             self.pacman_mode = True
+        if self.cheat_pressed == False:
+            self.ghost_mode = False
+            self.pacman_mode = False
         return self.level_mode, self.ghost_mode, self.pacman_mode
 
 
 class FirstMaze:
     def __init__(self, 
-        screen
+        screen, 
+        pause_state
     ):
         self.screen = screen
+        self.pause_state = pause_state
         self.lifes = 3
         self.cheat_mode = CheatMode() 
-        self.pacman = PacMan(self.screen, self.cheat_mode, self.lifes)
-        self.ghost_mouvement = GhostMouvement(self.screen, self.cheat_mode)
-        
+        self.pacman = PacMan(self.screen, self.cheat_mode, self.lifes, self.pause_state)
+        self.ghost_mouvement = GhostMouvement(self.screen, self.cheat_mode, self.pause_state)
         self.MAZE_WIDTH = 800
         self.MAZE_HEIGHT = 800
         self.middle_x = self.screen.get_width() / 2
@@ -277,13 +277,13 @@ class FirstMaze:
         pygame.draw.rect(self.screen, "red", self.rect_pos, 2)
         # self.level_mode, self.ghost_mode, self.pacman_mode = self.cheat_mode.cheat_activate()
         self.cheat_mode.cheat_activate()
-        self.pacman.pacman_nouvement()
         red_direction = (0, -1)
         blue_direction = (0, 1)
         orange_direction = (-1, 0)
         pink_direction = (1, 0)
         self.ghost_mouvement.draw_ghost(red_direction, blue_direction, orange_direction, pink_direction)
-
+        self.pacman.pacman_nouvement()
+        
 
 
 
