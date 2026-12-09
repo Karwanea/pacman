@@ -1,16 +1,9 @@
 import pygame
 import random
 import import_image
+import settings
 from mazegenerator import MazeGenerator
 
-
-# Window settings
-WINDOW_WIDTH = 1200
-WINDOW_HEIGHT = 1200
-CELL_SIZE = 45
-
-MARGIN_X = 150
-MARGIN_Y = 130
 
 # Colors
 BACKGROUND = (10, 10, 20)
@@ -23,11 +16,11 @@ def draw_maze(screen: pygame.Surface, maze: list[list[int]]) -> None:
     """Draw the maze using the wall information of each cell."""
     for y, row in enumerate(maze):
         for x, walls in enumerate(row):
-            x1 = MARGIN_X + x * CELL_SIZE
-            y1 = MARGIN_Y + y * CELL_SIZE
+            x1 = settings.MARGIN_X + x * settings.CELL_SIZE
+            y1 = settings.MARGIN_Y + y * settings.CELL_SIZE
 
-            x2 = x1 + CELL_SIZE
-            y2 = y1 + CELL_SIZE
+            x2 = x1 + settings.CELL_SIZE
+            y2 = y1 + settings.CELL_SIZE
 
             # North wall
             if walls & 1:
@@ -62,8 +55,8 @@ def draw_marker(
     """Draw a marker at a maze cell position."""
     x, y = position
 
-    center_x = MARGIN_X + x * CELL_SIZE + CELL_SIZE // 2
-    center_y = MARGIN_Y + y * CELL_SIZE + CELL_SIZE // 2
+    center_x = settings.MARGIN_X + x * settings.CELL_SIZE + settings.CELL_SIZE // 2
+    center_y = settings.MARGIN_Y + y * settings.CELL_SIZE + settings.CELL_SIZE // 2
 
     pygame.draw.circle(
         screen, color, (center_x, center_y), 7
@@ -77,8 +70,8 @@ def draw_pacgum(
     ) -> None:
     
     for x, y in pacgum_pos:
-        center_x = MARGIN_X + x * CELL_SIZE + CELL_SIZE // 2
-        center_y = MARGIN_Y + y * CELL_SIZE + CELL_SIZE // 2
+        center_x = settings.MARGIN_X + x * settings.CELL_SIZE + settings.CELL_SIZE // 2
+        center_y = settings.MARGIN_Y + y * settings.CELL_SIZE + settings.CELL_SIZE // 2
 
         if (x, y) in super_pacgum_pos:
             pygame.draw.circle(
@@ -166,11 +159,11 @@ def pacgum_special(pacgum_pos, maze):
 def eat_pacgum(player_pos, pacgum_pos, super_pacgum_pos, score):
     if player_pos in pacgum_pos:
         pacgum_pos.remove(player_pos)
-        score += 10
+        score += settings.PACGUM_SCORE
 
         if player_pos in super_pacgum_pos:
             super_pacgum_pos.remove(player_pos)
-            score += 40
+            score += settings.SUPER_PACGUM_BONUS
 
     return pacgum_pos, super_pacgum_pos, score
 
@@ -199,9 +192,8 @@ def pacman_walls(maze):
 
 def can_we_move(pac_walls, player_x, player_y, direction):
     current_walls = pac_walls[(player_x, player_y)]
-    #move east
     if direction == "east":
-        if player_x < 19:
+        if player_x < settings.MAZE_COLS - 1:
             next_walls = pac_walls[(player_x + 1, player_y)]
             if current_walls[1] == False and next_walls[3] == False:
                 return True
@@ -213,7 +205,7 @@ def can_we_move(pac_walls, player_x, player_y, direction):
                 return True
 
     if direction == "south":
-        if player_y < 19:
+        if player_y < settings.MAZE_ROWS - 1:
             next_walls = pac_walls[(player_x, player_y + 1)]
             if current_walls[2] == False and next_walls[0] == False:
                 return True
@@ -232,7 +224,7 @@ def draw_player(screen, direction_pac, way, player_x, player_y):
 
 
 def update_player_pos(player_x, player_y, way, dt):
-    speed = 90
+    speed = settings.PLAYER_SPEED
     distance = speed * dt
 
     if way == "east":
@@ -263,26 +255,26 @@ def move_pacman(
     else:
         distance = 0
 
-    if distance >= CELL_SIZE:
+    if distance >= settings.CELL_SIZE:
 
         if way == "east":
             maze_x += 1
-            player_x = reference_pos[0] + CELL_SIZE
+            player_x = reference_pos[0] + settings.CELL_SIZE
             reference_pos = (player_x, reference_pos[1])
 
         elif way == "west":
             maze_x -= 1
-            player_x = reference_pos[0] - CELL_SIZE
+            player_x = reference_pos[0] - settings.CELL_SIZE
             reference_pos = (player_x, reference_pos[1])
 
         elif way == "south":
             maze_y += 1
-            player_y = reference_pos[1] + CELL_SIZE
+            player_y = reference_pos[1] + settings.CELL_SIZE
             reference_pos = (reference_pos[0], player_y)
 
         elif way == "north":
             maze_y -= 1
-            player_y = reference_pos[1] - CELL_SIZE
+            player_y = reference_pos[1] - settings.CELL_SIZE
             reference_pos = (reference_pos[0], player_y)
 
         if can_we_move(all_walls, maze_x, maze_y, next_way):
@@ -308,16 +300,16 @@ def main() -> None:
     pygame.init()
 
     screen = pygame.display.set_mode(
-        (WINDOW_WIDTH, WINDOW_HEIGHT)
+        (settings.WINDOW_WIDTH, settings.WINDOW_HEIGHT)
     )
     pygame.display.set_caption("Pac-Man - Maze Test")
 
     clock = pygame.time.Clock()
 
     generator = MazeGenerator(
-        size=(20, 20),
-        perfect=False,
-        seed=42
+        size=(settings.MAZE_COLS, settings.MAZE_ROWS),
+        perfect=settings.MAZE_PERFECT,
+        seed=settings.MAZE_SEED
     )
 
     maze = generator.maze
@@ -325,18 +317,20 @@ def main() -> None:
     pacgum_pos, super_pacgum_pos = pacgum_positions(maze)
 
     player_image = pygame.transform.scale(
-        import_image.img_pac_open, (40, 40)
+        import_image.img_pac_open,
+        (settings.PLAYER_SIZE, settings.PLAYER_SIZE)
     )
 
     entry_x, entry_y = generator.maze_entry
 
-    player_x = MARGIN_X + entry_x * CELL_SIZE + CELL_SIZE // 2 - 18
-    player_y = MARGIN_Y + entry_y * CELL_SIZE + CELL_SIZE // 2 - 18
+    player_x = settings.MARGIN_X + entry_x * settings.CELL_SIZE + settings.CELL_SIZE // 2 - 18
+    player_y = settings.MARGIN_Y + entry_y * settings.CELL_SIZE + settings.CELL_SIZE // 2 - 18
 
     all_walls = pacman_walls(maze)
 
     pac_ferme = pygame.transform.scale(
-        import_image.img_pac_close, (40, 40)
+        import_image.img_pac_close,
+        (settings.PLAYER_SIZE, settings.PLAYER_SIZE)
     )
 
     pac_right = pygame.transform.rotate(player_image, 0)
@@ -356,7 +350,7 @@ def main() -> None:
     way = "east"
     next_way = "east"
 
-    dt = clock.tick(60) / 1000
+    dt = clock.tick(settings.FPS) / 1000
 
     reference_pos = (player_x, player_y)
 
@@ -409,7 +403,7 @@ def main() -> None:
         )
 
         pygame.display.flip()
-        dt = clock.tick(60) / 1000
+        dt = clock.tick(settings.FPS) / 1000
 
     pygame.quit()
 
