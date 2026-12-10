@@ -4,7 +4,7 @@ import settings
 
 
 class Player:
-    def __init__(self):
+    def __init__(self, maze_entry):
         self.maze_x, self.maze_y = maze_entry
 
         self.player_x = (
@@ -41,8 +41,80 @@ class Player:
             "south": pygame.transform.rotate(self.player_image, 270)
         }
 
+        self.direction_pac_closed = {
+            "east": pygame.transform.rotate(self.pac_closed, 0),
+            "west": pygame.transform.rotate(self.pac_closed, 180),
+            "north": pygame.transform.rotate(self.pac_closed, 90),
+            "south": pygame.transform.rotate(self.pac_closed, 270)
+        }
+
     def update_position(self, dt):
         distance = settings.PLAYER_SPEED * dt
 
         if self.way == "east":
-            
+            self.player_x += distance
+        elif self.way == "west":
+            self.player_x -= distance
+        elif self.way == "south":
+            self.player_y += distance
+        elif self.way == "north":
+            self.player_y -= distance
+
+    def move(self, maze, dt):
+        if self.way == "east":
+            distance = self.player_x - self.reference_pos[0]
+        elif self.way == "west":
+            distance = self.reference_pos[0] - self.player_x
+        elif self.way == "south":
+            distance = self.player_y - self.reference_pos[1]
+        elif self.way == "north":
+            distance = self.reference_pos[1] - self.player_y
+        else:
+            distance = 0
+
+        if distance >= settings.CELL_SIZE:
+
+            if self.way == "east":
+                self.maze_x += 1
+                self.player_x = self.reference_pos[0] + settings.CELL_SIZE
+                self.reference_pos = (self.player_x, self.reference_pos[1])
+
+            elif self.way == "west":
+                self.maze_x -= 1
+                self.player_x = self.reference_pos[0] - settings.CELL_SIZE
+                self.reference_pos = (self.player_x, self.reference_pos[1])
+
+            elif self.way == "south":
+                self.maze_y += 1
+                self.player_y = self.reference_pos[1] + settings.CELL_SIZE
+                self.reference_pos = (self.reference_pos[0], self.player_y)
+
+            elif self.way == "north":
+                self.maze_y -= 1
+                self.player_y = self.reference_pos[1] - settings.CELL_SIZE
+                self.reference_pos = (self.reference_pos[0], self.player_y)
+
+            if maze.can_we_move(self.maze_x, self.maze_y, self.next_way):
+                self.way = self.next_way
+
+        if maze.can_we_move(self.maze_x, self.maze_y, self.way):
+            self.update_position(dt)
+
+        elif maze.can_we_move(self.maze_x, self.maze_y, self.next_way):
+            self.way = self.next_way
+            self.update_position(dt)
+
+    def update_animation(self, dt):
+        self.animation_timer += dt
+
+        if self.animation_timer >= self.animation_delay:
+            self.mouth_open = not self.mouth_open
+            self.animation_timer -= self.animation_delay
+
+    def draw(self, screen):
+        if self.mouth_open:
+            image = self.direction_pac[self.way]
+        else:
+            image = self.direction_pac_closed[self.way]
+
+        screen.blit(image, (self.player_x, self.player_y))
