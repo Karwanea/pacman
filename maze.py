@@ -1,5 +1,6 @@
 from mazegenerator import MazeGenerator
 import settings
+import pygame
 
 
 class Maze:
@@ -12,7 +13,7 @@ class Maze:
 
         self.maze = self.generator.maze
         self.entry = self.generator.maze_entry
-        self.exit = self. generator.maze_exit
+        self.exit = self.generator.maze_exit
         self.pac_walls = self.pacman_walls()
 
     def info_walls(self, player_x, player_y):
@@ -62,3 +63,54 @@ class Maze:
                     return True
 
         return False
+
+    def draw_maze(self, screen):
+        for y, row in enumerate(self.maze):
+            for x, walls in enumerate(row):
+                x1 = settings.MARGIN_X + x * settings.CELL_SIZE
+                y1 = settings.MARGIN_Y + y * settings.CELL_SIZE
+
+                x2 = x1 + settings.CELL_SIZE
+                y2 = y1 + settings.CELL_SIZE
+
+                if walls & 1:
+                    pygame.draw.line(
+                        screen, (40, 100, 255), (x1, y1), (x2, y1), 3
+                    )
+
+                if walls & 2:
+                    pygame.draw.line(
+                        screen, (40, 100, 255), (x2, y1), (x2, y2), 3
+                    )
+
+                if walls & 4:
+                    pygame.draw.line(
+                        screen, (40, 100, 255), (x1, y2), (x2, y2), 3
+                    )
+
+                if walls & 8:
+                    pygame.draw.line(
+                        screen, (40, 100, 255), (x1, y1), (x1, y2), 3
+                    )
+
+    def draw_marker(self, screen, position, color):
+        x, y = position
+
+        center_x = (
+            settings.MARGIN_X
+            + x * settings.CELL_SIZE
+            + settings.CELL_SIZE // 2
+        )
+
+        center_y = (
+            settings.MARGIN_Y
+            + y * settings.CELL_SIZE
+            + settings.CELL_SIZE // 2
+        )
+
+        pygame.draw.circle(
+            screen,
+            color,
+            (center_x, center_y),
+            settings.CELL_SIZE // 5
+        )

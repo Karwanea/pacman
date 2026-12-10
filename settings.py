@@ -13,7 +13,7 @@ MARGIN_Y = 130
 MAZE_COLS = 20
 MAZE_ROWS = 20
 MAZE_PERFECT = False
-MAZE_SEED = 10
+MAZE_SEED = 44
 
 # Player settings
 PLAYER_SIZE = 40
@@ -24,7 +24,7 @@ FPS = 60
 
 # Score settings
 PACGUM_SCORE = 10
-SUPER_PACGUM_BONUS = 40
+SUPER_PACGUM_SCORE = 50
 
 # middle_x = WINDOW_WIDTH  / 2
 # middle_y = WINDOW_HEIGHT / 2
