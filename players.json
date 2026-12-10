@@ -1,0 +1,19 @@
+{
+    "players": [
+        {
+            "pseudo": "PacMan123",
+            "score": "2500",
+            "niveau": 3
+        },
+        {
+            "pseudo": "GhostHunter",
+            "score": "5000",
+            "niveau": 5
+        },
+        {
+            "pseudo": "PlayerTest",
+            "score": "1200",
+            "niveau": 2
+        }
+    ]
+}

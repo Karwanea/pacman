@@ -1,6 +1,7 @@
 import pygame
 from pygame import Surface
 from pac_ghost_mouv import FirstMaze
+import json
 
 
 class Button:
@@ -135,7 +136,6 @@ class InputUser:
                 pygame.draw.line(screen, "grey",  self.start_line, self.end_line, 1)
 
 
-
 class PauseScreen:
     def __init__(self,
             screen, WINDOW_WIDTH, WINDOW_HEIGHT
@@ -158,16 +158,41 @@ class PauseScreen:
             elif event.key == pygame.K_n:
                 self.confirmation = False
 
+
     def draw_pause(self):
         # self.handle_events()
         self.screen.blit(self.title_quit, self.title_quit_pos)
         return self.confirmation
 
 
-
-    
-
-
+class HighScores:
+    def __init__(self,
+            screen, WINDOW_WIDTH, WINDOW_HEIGHT
+    ):
+        self.screen = screen
+        big_font = pygame.font.Font("fonts/police_pacman.ttf", 75)
+        self.title_score = big_font.render("HIGH SCORES", True, "yellow")
+        self.middle_y = WINDOW_HEIGHT // 2
+        self.middle_x = WINDOW_WIDTH // 2
+        self.title_score_pos = self.title_score.get_rect(center=(self.middle_x, self.middle_y - 300))
+        self.font = pygame.font.Font("fonts/police_pacman.ttf", 25)
+        
+    def draw_scores(self):
+        self.screen.fill("black")
+        self.screen.blit(self.title_score, self.title_score_pos)
+        
+        
+        with open("players.json", "r") as file:
+            players = json.load(file)
+            players = players["players"]
+        position_text_x = 300
+        position_text_y = 600
+        for player in players:
+            text = f"{player["pseudo"]} : {player["score"]}"
+            self.player = self.font.render(text, True, "white")
+            self.player_pos = pygame.Vector2(position_text_x, position_text_y)
+            self.screen.blit(self.player, self.player_pos)
+            position_text_y += 50
 
 
 class Game:
@@ -180,8 +205,8 @@ class Game:
         self.height = WINDOW_HEIGHT
         self.playgame = None
         self.input_user = None
+        self.high_score = None
         self.pause_screen = None
-        # self.pause_state = False
         self.confirmation = None
         self.username = ""
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
@@ -190,11 +215,9 @@ class Game:
         self.state = "menu_screen"
         font = pygame.font.Font("fonts/police_pacman.ttf", 150)
         self.title_pacman = font.render("PAC-MAN", True, "yellow")
-        self.title_score = font.render("HIGH SCORES", True, "yellow")
         self.middle_y = WINDOW_HEIGHT // 2
         self.middle_x = WINDOW_WIDTH // 2
         self.title_pacman_pos = self.title_pacman.get_rect(center=(self.middle_x, self.middle_y - 300))
-        self.title_score_pos = self.title_score.get_rect(center=(self.middle_x, self.middle_y - 300))
         self.play_button = Button("PLAY GAME", (self.middle_x, 600))
         self.score_button = Button("HIGH SCORES", (self.middle_x, 800))
         self.pacman_mode = False
@@ -208,11 +231,6 @@ class Game:
         self.play_button.draw(self.screen)
 
 
-    def draw_high_score(self):
-        self.screen.fill("black")
-        self.screen.blit(self.title_score, self.title_score_pos)
-
-
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -222,8 +240,6 @@ class Game:
                     self.running = False
                 if self.state == "high_score_screen" and event.key == pygame.K_ESCAPE:
                     self.state = "menu_screen"
-                # if self.state == "play_game_screen" and event.key == pygame.K_ESCAPE:
-                #     self.state = "menu_screen"
                 if self.state == "user_input" and event.key == pygame.K_ESCAPE:
                     self.state = "menu_screen"
                 if self.state == "play_game_screen" and event.key == pygame.K_ESCAPE:
@@ -237,6 +253,7 @@ class Game:
                     self.state = "user_input"
                 elif self.score_button.is_clicked(event):
                     self.state = "high_score_screen"
+                    self.high_score = HighScores(self.screen, self.width, self.height)
 
             if self.state == "user_input":
                 self.input_user.handle_events(event)
@@ -249,7 +266,7 @@ class Game:
 
             if self.state == "pause_screen" and self.confirmation == None:
                 self.pause_screen.handle_events(event)
-                # self.pause_state = True
+
 
     def run(self) -> None:
         while self.running:
@@ -258,7 +275,7 @@ class Game:
             if self.state == "menu_screen":
                 self.draw_menu()
             elif self.state == "high_score_screen":
-                self.draw_high_score()
+                self.high_score.draw_scores()
             elif self.state == "user_input":
                 self.input_user.draw_play_game(self.screen)
             elif self.state == "play_game_screen":
