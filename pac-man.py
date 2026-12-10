@@ -8,8 +8,8 @@ class Button:
             self, text, center, size = 60, big_size = 100
             ):
 
-        font = pygame.font.Font(None, size)
-        big_font = pygame.font.Font(None, big_size)
+        font = pygame.font.Font("fonts/police_pacman.ttf", size)
+        big_font = pygame.font.Font("fonts/police_pacman.ttf", big_size)
         self.little_text = font.render(text, True, "white")
         self.big_text = big_font.render(text, True, "white")
         self.little_text_pos= self.little_text.get_rect(center=(center))
@@ -54,12 +54,12 @@ class InputUser:
         self.height = height
         self.middle_y = self.height // 2
         self.middle_x = self.width // 2
-        self.rect_middle_x = self.middle_x - 200
+        self.rect_middle_x = self.middle_x - 250
         self.rect_middle_y = self.middle_y - 40
-        font_enter_text = pygame.font.Font(None, 50)
+        font_enter_text = pygame.font.Font("fonts/police_pacman.ttf", 50)
         self.enter_text = font_enter_text.render("enter your username:", True, "grey")
-        self.enter_text_pos= self.enter_text.get_rect(center=(self.middle_x, self.middle_y - 100))
-        self.rect_enter_user = pygame.Rect(self.rect_middle_x, self.rect_middle_y, 400, 80)
+        self.enter_text_pos= self.enter_text.get_rect(center=(self.middle_x, self.middle_y - 125))
+        self.rect_enter_user = pygame.Rect(self.rect_middle_x, self.rect_middle_y, 500, 80)
         self.start_line = ()
         self.end_line = ()
         self.finished = False
@@ -124,7 +124,7 @@ class InputUser:
         pygame.draw.rect(screen, "grey", self.rect_enter_user, 1)
         screen.blit(self.enter_text, self.enter_text_pos)
         if self.keyboard_actif == True:
-            font = pygame.font.Font(None, 50)
+            font = pygame.font.Font("fonts/police_pacman.ttf", 40)
             self.text_write_font = font.render(self.text_write, True, "grey")
             self.text_write_pos = self.text_write_font.get_rect(center=(self.middle_x, self.middle_y))
             screen.blit(self.text_write_font, self.text_write_pos)
@@ -145,7 +145,7 @@ class PauseScreen:
         self.height = WINDOW_HEIGHT
         self.middle_y = self.height // 2
         self.middle_x = self.width // 2
-        font = pygame.font.Font(None, 150)
+        font = pygame.font.Font("fonts/police_pacman.ttf", 100)
         self.title_quit = font.render("QUIT? Y/N", True, "white")
         self.title_quit_pos = self.title_quit.get_rect(center=(self.middle_x, self.middle_y))
         self.confirmation = None
@@ -181,14 +181,14 @@ class Game:
         self.playgame = None
         self.input_user = None
         self.pause_screen = None
-        self.pause_state = False
+        # self.pause_state = False
         self.confirmation = None
         self.username = ""
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.clock = pygame.time.Clock()
         self.running = True
         self.state = "menu_screen"
-        font = pygame.font.Font(None, 150)
+        font = pygame.font.Font("fonts/police_pacman.ttf", 150)
         self.title_pacman = font.render("PAC-MAN", True, "yellow")
         self.title_score = font.render("HIGH SCORES", True, "yellow")
         self.middle_y = WINDOW_HEIGHT // 2
@@ -229,7 +229,7 @@ class Game:
                 if self.state == "play_game_screen" and event.key == pygame.K_ESCAPE:
                     self.state = "pause_screen"
                     self.pause_screen = PauseScreen(self.screen, self.width, self.height)
-                    self.pause_state = True
+                    
 
             if self.state == "menu_screen":
                 if self.play_button.is_clicked(event):
@@ -243,12 +243,13 @@ class Game:
                 if self.input_user.finished:
                     self.username = self.input_user.text_write
                     self.state = "play_game_screen"
-                    self.playgame = FirstMaze(self.screen, self.pause_state)
+                    self.playgame = FirstMaze(self.screen)
                     self.confirmation = None
 
 
             if self.state == "pause_screen" and self.confirmation == None:
                 self.pause_screen.handle_events(event)
+                # self.pause_state = True
 
     def run(self) -> None:
         while self.running:
@@ -261,9 +262,13 @@ class Game:
             elif self.state == "user_input":
                 self.input_user.draw_play_game(self.screen)
             elif self.state == "play_game_screen":
-                self.playgame.maze_limite()
+                self.playgame.maze_limite(pause_state=False)
             elif self.state == "pause_screen":
-                self.playgame.maze_limite()
+                self.playgame.maze_limite(pause_state=True)
+                overlay = pygame.Surface((self.width, self.height))
+                overlay.fill((0, 0, 0))
+                overlay.set_alpha(150)
+                self.screen.blit(overlay, (0, 0))
                 self.confirmation = self.pause_screen.draw_pause()
                 if self.confirmation == True:
                     self.state = "menu_screen"
