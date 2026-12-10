@@ -3,6 +3,8 @@ import random
 import import_image
 import settings
 from mazegenerator import MazeGenerator
+from maze import Maze
+from pac_gum import Pacgum
 
 
 # Colors
@@ -306,27 +308,40 @@ def main() -> None:
 
     clock = pygame.time.Clock()
 
-    generator = MazeGenerator(
-        size=(settings.MAZE_COLS, settings.MAZE_ROWS),
-        perfect=settings.MAZE_PERFECT,
-        seed=settings.MAZE_SEED
+    # Initialize maze
+    maze_obj = Maze()
+    maze = maze_obj.maze
+
+    # Initialize pacgums
+    pacgum_obj = Pacgum(maze)
+    pacgum_obj = Pacgum(maze)
+    pacgum_pos, super_pacgum_pos = pacgum_obj.pacgum_positions()
+
+    player_pos = (
+        settings.MAZE_COLS // 2 - 1,
+        settings.MAZE_ROWS // 2 - 1
     )
-
-    maze = generator.maze
-
-    pacgum_pos, super_pacgum_pos = pacgum_positions(maze)
 
     player_image = pygame.transform.scale(
         import_image.img_pac_open,
         (settings.PLAYER_SIZE, settings.PLAYER_SIZE)
     )
 
-    entry_x, entry_y = generator.maze_entry
+    maze_x = settings.MAZE_COLS // 2 - 1
+    maze_y = settings.MAZE_ROWS // 2 - 1
 
-    player_x = settings.MARGIN_X + entry_x * settings.CELL_SIZE + settings.CELL_SIZE // 2 - 18
-    player_y = settings.MARGIN_Y + entry_y * settings.CELL_SIZE + settings.CELL_SIZE // 2 - 18
+    player_x = (
+        settings.MARGIN_X
+        + maze_x * settings.CELL_SIZE
+        + settings.CELL_SIZE // 2 - 18
+    )
+    player_y = (
+        settings.MARGIN_Y
+        + maze_y * settings.CELL_SIZE
+        + settings.CELL_SIZE // 2 - 18
+    )
 
-    all_walls = pacman_walls(maze)
+    all_walls = maze_obj.pac_walls
 
     pac_ferme = pygame.transform.scale(
         import_image.img_pac_close,
@@ -344,8 +359,6 @@ def main() -> None:
         "north": pac_top,
         "south": pac_bottom
     }
-
-    maze_x, maze_y = generator.maze_entry
 
     way = "east"
     next_way = "east"
@@ -382,24 +395,26 @@ def main() -> None:
             way, next_way, all_walls, dt, reference_pos
         )
 
-        pacgum_pos, super_pacgum_pos, score = eat_pacgum(
-            (maze_x, maze_y),
+        player_pos = (maze_x, maze_y)
+
+        pacgum_pos, super_pacgum_pos, score = pacgum_obj.eat_pacgum(
+            player_pos,
             pacgum_pos,
             super_pacgum_pos,
             score
         )
 
-        draw_maze(screen, maze)
-        draw_pacgum(pacgum_pos, super_pacgum_pos, screen)
-        draw_player(
-            screen, direction_pac, way, player_x, player_y
-        )
-        draw_marker(
-            screen, generator.maze_entry, ENTRY_COLOR
+        maze_obj.draw_maze(screen)
+
+        screen.blit(
+            direction_pac[way],
+            (player_x, player_y)
         )
 
-        draw_marker(
-            screen, generator.maze_exit, EXIT_COLOR
+        pacgum_obj.draw_pacgum(
+            screen,
+            pacgum_pos,
+            super_pacgum_pos
         )
 
         pygame.display.flip()

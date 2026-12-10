@@ -4,8 +4,12 @@ import settings
 
 
 class Player:
-    def __init__(self, maze_entry):
-        self.maze_x, self.maze_y = maze_entry
+    def __init__(self):
+        self.maze_x = settings.MAZE_COLS // 2 - 1
+        self.maze_y = settings.MAZE_ROWS // 2 - 1
+        self.animation_timer = 0
+        self.animation_delay = 0.15
+        self.mouth_open = True
 
         self.player_x = (
             settings.MARGIN_X
