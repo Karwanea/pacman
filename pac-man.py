@@ -2,6 +2,7 @@ import pygame
 from pygame import Surface
 from pac_ghost_mouv import FirstMaze
 import json
+import random 
 
 
 class Button:
@@ -160,7 +161,6 @@ class PauseScreen:
 
 
     def draw_pause(self):
-        # self.handle_events()
         self.screen.blit(self.title_quit, self.title_quit_pos)
         return self.confirmation
 
@@ -176,23 +176,39 @@ class HighScores:
         self.middle_x = WINDOW_WIDTH // 2
         self.title_score_pos = self.title_score.get_rect(center=(self.middle_x, self.middle_y - 300))
         self.font = pygame.font.Font("fonts/police_pacman.ttf", 25)
-        
+        with open("players.json", "r") as file:
+            self.players_dict = {}
+            self.players_dict = json.load(file)
+            self.players = self.players_dict["players"]
+
+
     def draw_scores(self):
         self.screen.fill("black")
         self.screen.blit(self.title_score, self.title_score_pos)
-        
-        
-        with open("players.json", "r") as file:
-            players = json.load(file)
-            players = players["players"]
         position_text_x = 300
         position_text_y = 600
-        for player in players:
+        sorted_players = sorted(self.players ,key=lambda player: player["score"], reverse=True)
+        for player in sorted_players:
             text = f"{player["pseudo"]} : {player["score"]}"
             self.player = self.font.render(text, True, "white")
             self.player_pos = pygame.Vector2(position_text_x, position_text_y)
             self.screen.blit(self.player, self.player_pos)
             position_text_y += 50
+
+
+    def save_in_json(self, save_player):
+        min_score = min(self.players, key=lambda player: player["score"])
+        if save_player["score"] > min_score["score"]:
+            index = 0
+            for index in range(len(self.players)):
+                if self.players[index]["score"] == min_score["score"]:
+                    self.players[index] = save_player
+            self.players_dict = {"players": self.players}
+            with open("players.json", "w") as file:
+                json.dump(self.players_dict, file, indent=4)
+        else :
+            with open("players.json", "w") as file:
+                json.dump(self.players_dict, file)
 
 
 class Game:
@@ -203,13 +219,14 @@ class Game:
         pygame.key.set_repeat(500, 50)
         self.width = WINDOW_WIDTH
         self.height = WINDOW_HEIGHT
+        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.playgame = None
         self.input_user = None
-        self.high_score = None
+        # self.high_score = None
+        self.high_score = HighScores(self.screen, self.width, self.height)
         self.pause_screen = None
         self.confirmation = None
         self.username = ""
-        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.clock = pygame.time.Clock()
         self.running = True
         self.state = "menu_screen"
@@ -253,7 +270,7 @@ class Game:
                     self.state = "user_input"
                 elif self.score_button.is_clicked(event):
                     self.state = "high_score_screen"
-                    self.high_score = HighScores(self.screen, self.width, self.height)
+                    # self.high_score = HighScores(self.screen, self.width, self.height)
 
             if self.state == "user_input":
                 self.input_user.handle_events(event)
@@ -290,9 +307,17 @@ class Game:
                 if self.confirmation == True:
                     self.state = "menu_screen"
                     self.pause_state = False
+                    random_score = random.randint(300, 10000)
+                    player_test = {"pseudo" : f"{self.username}", "score" : random_score}
+                    self.high_score.save_in_json(player_test)
+                # elif event.type == pygame.QUIT:
+                #     random_score = random.randint(300, 10000)
+                #     player_test = {"pseudo" : f"{self.username}", "score" : random_score}
+                #     self.high_score.save_in_json(player_test)
                 elif self.confirmation == False:
                     self.state = "play_game_screen"
                     self.pause_state = False
+
 
             pygame.display.flip()
             self.clock.tick(60)

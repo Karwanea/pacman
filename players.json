@@ -1,19 +1,24 @@
 {
     "players": [
         {
-            "pseudo": "PacMan123",
-            "score": "2500",
-            "niveau": 3
+            "pseudo": "",
+            "score": 8000
         },
         {
-            "pseudo": "GhostHunter",
-            "score": "5000",
-            "niveau": 5
+            "pseudo": "",
+            "score": 10000
         },
         {
-            "pseudo": "PlayerTest",
-            "score": "1200",
-            "niveau": 2
+            "pseudo": "dinosaur",
+            "score": 3192
+        },
+        {
+            "pseudo": "ouais",
+            "score": 2363
+        },
+        {
+            "pseudo": "fsd",
+            "score": 7057
         }
     ]
 }
