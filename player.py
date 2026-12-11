@@ -45,12 +45,6 @@ class Player:
             "south": pygame.transform.rotate(self.player_image, 270)
         }
 
-        self.direction_pac_closed = {
-            "east": pygame.transform.rotate(self.pac_closed, 0),
-            "west": pygame.transform.rotate(self.pac_closed, 180),
-            "north": pygame.transform.rotate(self.pac_closed, 90),
-            "south": pygame.transform.rotate(self.pac_closed, 270)
-        }
 
     def update_position(self, dt):
         distance = settings.PLAYER_SPEED * dt
@@ -119,6 +113,6 @@ class Player:
         if self.mouth_open:
             image = self.direction_pac[self.way]
         else:
-            image = self.direction_pac_closed[self.way]
+            image = self.pac_closed
 
         screen.blit(image, (self.player_x, self.player_y))

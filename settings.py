@@ -17,10 +17,10 @@ MAZE_SEED = 44
 
 # Player settings
 PLAYER_SIZE = 40
-PLAYER_SPEED = 90
+PLAYER_SPEED = 140
 
 # Game settings
-FPS = 60
+FPS = 55
 
 # Score settings
 PACGUM_SCORE = 10
