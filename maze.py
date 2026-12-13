@@ -16,6 +16,7 @@ class Maze:
         self.pac_walls = self.pacman_walls()
 
 
+
     def info_walls(self, player_x, player_y):
         walls = self.maze[player_y][player_x]
 
@@ -114,3 +115,40 @@ class Maze:
             (center_x, center_y),
             settings.CELL_SIZE // 5
         )
+
+
+    def draw_score(self, screen, score, WINDOW_WIDTH, WINDOW_HEIGHT):
+        self.width = WINDOW_WIDTH
+        self.height = WINDOW_HEIGHT
+        self.middle_y = WINDOW_HEIGHT // 2
+        self.middle_x = WINDOW_WIDTH // 2        
+        font = pygame.font.Font("fonts/police_pacman.ttf", 15)
+        self.score_text = font.render(f"score : {score}", True, "white")
+        self.score_text_pos= self.score_text.get_rect(center=(self.middle_x - 300, self.middle_y - 500))
+        screen.blit(self.score_text, self.score_text_pos)
+
+    
+    def draw_lifes(self, screen, lifes, WINDOW_WIDTH, WINDOW_HEIGHT):
+        self.width = WINDOW_WIDTH
+        self.height = WINDOW_HEIGHT
+        self.middle_y = WINDOW_HEIGHT // 2
+        self.middle_x = WINDOW_WIDTH // 2
+        font = pygame.font.Font("fonts/police_pacman.ttf", 15)
+        self.lifes_text = font.render(f"lifes : {lifes}", True, "white")
+        self.lifes_text_pos= self.lifes_text.get_rect(center=(self.middle_x - 200, self.middle_y - 500))
+        screen.blit(self.score_text, self.score_text_pos)
+
+
+    def draw_time(self, screen, time, WINDOW_WIDTH, WINDOW_HEIGHT):
+        self.width = WINDOW_WIDTH
+        self.height = WINDOW_HEIGHT
+        self.middle_y = WINDOW_HEIGHT // 2
+        self.middle_x = WINDOW_WIDTH // 2
+        font = pygame.font.Font("fonts/police_pacman.ttf", 15)
+        self.time_text = font.render(f"time : {time}", True, "white")
+        self.time_text_pos= self.time_text.get_rect(center=(self.middle_x - 100, self.middle_y - 500))
+        screen.blit(self.score_text, self.score_text_pos)
+
+
+
+    

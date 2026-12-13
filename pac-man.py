@@ -282,7 +282,7 @@ class Game:
             if self.state == "menu_screen":
                 if self.play_button.is_clicked(event):
                     self.state = "play_game_screen"
-                    self.playgame = FirstMaze(self.screen)
+                    # self.playgame = FirstMaze(self.screen)
                 elif self.score_button.is_clicked(event):
                     self.state = "high_score_screen"
 
@@ -354,9 +354,14 @@ class Game:
                     self.pacgum_pos,
                     self.super_pacgum_pos
                 )
+                self.maze_obj.draw_score()
+                self.maze_obj.draw_lifes()
+                self.maze_obj.draw_time()
+
 
             elif self.state == "pause_screen":
-                self.playgame.maze_limite(pause_state=True)
+                # self.playgame.maze_limite(pause_state=True)
+
                 overlay = pygame.Surface((self.width, self.height))
                 overlay.fill((0, 0, 0))
                 overlay.set_alpha(150)

@@ -49,13 +49,13 @@ class Player:
     def handle_events(self, event):
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_d:
-                self.player.next_way = "east"
+                self.next_way = "east"
             elif event.key == pygame.K_a:
-                self.player.next_way = "west"
+                self.next_way = "west"
             elif event.key == pygame.K_w:
-                self.player.next_way = "north"
+                self.next_way = "north"
             elif event.key == pygame.K_s:
-                self.player.next_way = "south"
+                self.next_way = "south"
 
 
 
