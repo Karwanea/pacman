@@ -10,11 +10,11 @@ class Maze:
             perfect=settings.MAZE_PERFECT,
             seed=settings.MAZE_SEED
         )
-
         self.maze = self.generator.maze
         self.entry = self.generator.maze_entry
         self.exit = self.generator.maze_exit
         self.pac_walls = self.pacman_walls()
+
 
     def info_walls(self, player_x, player_y):
         walls = self.maze[player_y][player_x]

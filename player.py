@@ -4,7 +4,7 @@ import settings
 
 
 class Player:
-    def __init__(self):
+    def __init__(self, player):
         self.maze_x = settings.MAZE_COLS // 2 - 1
         self.maze_y = settings.MAZE_ROWS // 2 - 1
         self.animation_timer = 0
@@ -44,6 +44,19 @@ class Player:
             "north": pygame.transform.rotate(self.player_image, 90),
             "south": pygame.transform.rotate(self.player_image, 270)
         }
+        self.player = player
+
+    def handle_events(self, event):
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_d:
+                self.player.next_way = "east"
+            elif event.key == pygame.K_a:
+                self.player.next_way = "west"
+            elif event.key == pygame.K_w:
+                self.player.next_way = "north"
+            elif event.key == pygame.K_s:
+                self.player.next_way = "south"
+
 
 
     def update_position(self, dt):

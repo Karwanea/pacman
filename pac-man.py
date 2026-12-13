@@ -242,16 +242,20 @@ class Game:
         self.pacman_mode = False
         self.ghost_mode = False
 
+
+        self.player_pos = None
         self.maze_obj = Maze()
         self.maze = self.maze_obj.maze
 
         self.pacgum_obj = Pacgum(self.maze)
         self.pacgum_pos, self.super_pacgum_pos = self.pacgum_obj.pacgum_positions()
 
-        self.player = Player()
+        self.player = Player(self.player_pos)
         self.ghost = GhostMouvement(self.screen)
 
         self.dt = self.clock.tick(settings.FPS) / 1000
+
+        self.score = 0
 
     def draw_menu(self):
         self.screen.fill("black")
@@ -295,6 +299,9 @@ class Game:
             if self.state == "pause_screen" and self.confirmation == None:
                 self.pause_screen.handle_events(event)
 
+            if self.state == "play_game_screen":
+                self.player.handle_events(event)
+
 
     def run(self) -> None:
         while self.running:
@@ -307,17 +314,26 @@ class Game:
             elif self.state == "user_input":
                 self.input_user.draw_play_game(self.screen)
             elif self.state == "play_game_screen":
+                
 
-
+                # if event.type == pygame.KEYDOWN:
+                #     elif event.key == pygame.K_d:
+                #         player.next_way = "east"
+                #     elif event.key == pygame.K_a:
+                #         player.next_way = "west"
+                #     elif event.key == pygame.K_w:
+                #         player.next_way = "north"
+                #     elif event.key == pygame.K_s:
+                #         player.next_way = "south"
                 # self.playgame.maze_limite(pause_state=False)
                 self.player.move(self.maze_obj, self.dt)
                 self.player.update_animation(self.dt)
-                player_pos = (self.player.maze_x, self.player.maze_y)
-                pacgum_pos, super_pacgum_pos, score = self.pacgum_obj.eat_pacgum(
-                            player_pos,
-                            pacgum_pos,
-                            super_pacgum_pos,
-                            score
+                self.player_pos = (self.player.maze_x, self.player.maze_y)
+                self.pacgum_pos, self.super_pacgum_pos, self.score = self.pacgum_obj.eat_pacgum(
+                            self.player_pos,
+                            self.pacgum_pos,
+                            self.super_pacgum_pos,
+                            self.score
                         )
                 
                 self.maze_obj.draw_maze(self.screen)
@@ -335,8 +351,8 @@ class Game:
         
                 self.pacgum_obj.draw_pacgum(
                     self.screen,
-                    pacgum_pos,
-                    super_pacgum_pos
+                    self.pacgum_pos,
+                    self.super_pacgum_pos
                 )
 
             elif self.state == "pause_screen":
