@@ -2,23 +2,23 @@
     "players": [
         {
             "pseudo": "",
-            "score": 8000
+            "score": 500
+        },
+        {
+            "pseudo": "",
+            "score": 5000
         },
         {
             "pseudo": "",
             "score": 10000
         },
         {
-            "pseudo": "dinosaur",
-            "score": 3192
+            "pseudo": "dodolf",
+            "score": 9150
         },
         {
-            "pseudo": "mkim",
-            "score": 6277
-        },
-        {
-            "pseudo": "fsd",
-            "score": 7057
+            "pseudo": "",
+            "score": 1000
         }
     ]
 }

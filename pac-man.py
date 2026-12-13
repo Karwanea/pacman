@@ -2,7 +2,12 @@ import pygame
 from pygame import Surface
 from pac_ghost_mouv import FirstMaze
 import json
-import random 
+import random
+from maze import Maze
+from pac_gum import Pacgum
+from player import Player
+from ghost import GhostMouvement
+import settings
 
 
 class Button:
@@ -47,9 +52,9 @@ class InputUser:
                 width, height
     ):
         pygame.init()
-
         self.lenght_user = 10
         self.text_write = ""
+        self.username = ""
         self.keyboard_actif = True
         self.too_many_caractere = False
         self.width = width
@@ -110,8 +115,6 @@ class InputUser:
     #             pygame.K_RETURN, pygame.K_KP_ENTER
     #         ):
     #             self.finished = True
-
-            
 
         # if event.type == pygame.MOUSEBUTTONDOWN:
         #     if event.button == 1:
@@ -222,11 +225,10 @@ class Game:
         self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.playgame = None
         self.input_user = None
-        # self.high_score = None
         self.high_score = HighScores(self.screen, self.width, self.height)
         self.pause_screen = None
         self.confirmation = None
-        self.username = ""
+        self.final_score = 0
         self.clock = pygame.time.Clock()
         self.running = True
         self.state = "menu_screen"
@@ -240,6 +242,16 @@ class Game:
         self.pacman_mode = False
         self.ghost_mode = False
 
+        self.maze_obj = Maze()
+        self.maze = self.maze_obj.maze
+
+        self.pacgum_obj = Pacgum(self.maze)
+        self.pacgum_pos, self.super_pacgum_pos = self.pacgum_obj.pacgum_positions()
+
+        self.player = Player()
+        self.ghost = GhostMouvement(self.screen)
+
+        self.dt = self.clock.tick(settings.FPS) / 1000
 
     def draw_menu(self):
         self.screen.fill("black")
@@ -257,27 +269,26 @@ class Game:
                     self.running = False
                 if self.state == "high_score_screen" and event.key == pygame.K_ESCAPE:
                     self.state = "menu_screen"
-                if self.state == "user_input" and event.key == pygame.K_ESCAPE:
-                    self.state = "menu_screen"
+                # if self.state == "user_input" and event.key == pygame.K_ESCAPE:
+                #     self.state = "menu_screen"
                 if self.state == "play_game_screen" and event.key == pygame.K_ESCAPE:
                     self.state = "pause_screen"
                     self.pause_screen = PauseScreen(self.screen, self.width, self.height)
-                    
 
             if self.state == "menu_screen":
                 if self.play_button.is_clicked(event):
-                    self.input_user = InputUser(self.width, self.height)
-                    self.state = "user_input"
+                    self.state = "play_game_screen"
+                    self.playgame = FirstMaze(self.screen)
                 elif self.score_button.is_clicked(event):
                     self.state = "high_score_screen"
-                    # self.high_score = HighScores(self.screen, self.width, self.height)
 
             if self.state == "user_input":
                 self.input_user.handle_events(event)
                 if self.input_user.finished:
                     self.username = self.input_user.text_write
-                    self.state = "play_game_screen"
-                    self.playgame = FirstMaze(self.screen)
+                    player = {"pseudo" : f"{self.username}", "score" : self.final_score}
+                    self.high_score.save_in_json(player)
+                    self.state = "menu_screen"
                     self.confirmation = None
 
 
@@ -296,7 +307,38 @@ class Game:
             elif self.state == "user_input":
                 self.input_user.draw_play_game(self.screen)
             elif self.state == "play_game_screen":
-                self.playgame.maze_limite(pause_state=False)
+
+
+                # self.playgame.maze_limite(pause_state=False)
+                self.player.move(self.maze_obj, self.dt)
+                self.player.update_animation(self.dt)
+                player_pos = (self.player.maze_x, self.player.maze_y)
+                pacgum_pos, super_pacgum_pos, score = self.pacgum_obj.eat_pacgum(
+                            player_pos,
+                            pacgum_pos,
+                            super_pacgum_pos,
+                            score
+                        )
+                
+                self.maze_obj.draw_maze(self.screen)
+        
+                self.player.draw(self.screen)
+        
+                self.ghost.draw_ghost(
+                    (1, 0),
+                    (-1, 0),
+                    (1, 0),
+                    (-1, 0),
+                    False,
+                    self.dt
+                )
+        
+                self.pacgum_obj.draw_pacgum(
+                    self.screen,
+                    pacgum_pos,
+                    super_pacgum_pos
+                )
+
             elif self.state == "pause_screen":
                 self.playgame.maze_limite(pause_state=True)
                 overlay = pygame.Surface((self.width, self.height))
@@ -305,15 +347,10 @@ class Game:
                 self.screen.blit(overlay, (0, 0))
                 self.confirmation = self.pause_screen.draw_pause()
                 if self.confirmation == True:
-                    self.state = "menu_screen"
+                    self.final_score = random.randint(300, 10000)
+                    self.input_user = InputUser(self.width, self.height)
+                    self.state = "user_input"
                     self.pause_state = False
-                    random_score = random.randint(300, 10000)
-                    player_test = {"pseudo" : f"{self.username}", "score" : random_score}
-                    self.high_score.save_in_json(player_test)
-                # elif event.type == pygame.QUIT:
-                #     random_score = random.randint(300, 10000)
-                #     player_test = {"pseudo" : f"{self.username}", "score" : random_score}
-                #     self.high_score.save_in_json(player_test)
                 elif self.confirmation == False:
                     self.state = "play_game_screen"
                     self.pause_state = False
