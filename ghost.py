@@ -1,6 +1,8 @@
 import pygame
 import import_image
 import settings
+import maze
+from collections import deque
 
 
 class GhostMouvement:
@@ -113,38 +115,6 @@ class GhostMouvement:
         self.anim_timer_ghost_orange = 0
         self.anim_timer_ghost_pink = 0
 
-    def move_ghost(self, ghost, ghost_pixel, maze, dt):
-        direction = ghost["direction"]
-        reference_pos = ghost["reference_pos"]
-        distance = 0
-
-        if direction == (1, 0):
-            distance = ghost_pixel.x - reference_pos.x
-
-        elif direction == (-1, 0):
-            distance = reference_pos.x - ghost_pixel.x
-
-        elif direction == (0, 1):
-            distance = ghost_pixel.y - reference_pos.y
-
-        elif direction == (0, -1):
-            distance = reference_pos.y - ghost_pixel.y
-        
-        if distance >= settings.CELL_SIZE:
-            ghost["maze_pos"] = (
-                ghost["maze_pos"][0] + direction[0],
-                ghost["maze_pos"][1] + direction[1]
-            )
-
-            if direction == (1, 0):
-                ghost.pixel.x = reference_pos.x + settings.CELL_SIZE
-            elif direction == (-1, 0):
-                ghost.pixel.x = reference_pos.x - settings.CELL_SIZE
-            elif direction == (0, 1):
-                ghost.pixel.y = reference_pos.y + settings.CELL_SIZE
-            elif direction == (0, -1):
-                ghost.pixel.y = reference_pos.y - settings.CELL_SIZE
-
     def switch_image(self, anim_timer_ghost, ghost_pos, mouv_ghost, version_1, version_2):
         if anim_timer_ghost >= 0.2:
             mouv_ghost = not mouv_ghost
@@ -211,3 +181,41 @@ class GhostMouvement:
             self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghost_pos_pink, self.mouv_ghost_pink, self.pink_right_1, self.pink_right_2)
         elif pink_direction == (0, 0):
             self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghost_pos_pink, self.mouv_ghost_pink, self.pink_up_1, self.pink_up_2)
+
+    def find_path(self, ghost_pos: tuple[int, int], player_pos, maze):
+        queue = deque()
+        visited = set()
+
+        queue.append(ghost_pos)
+        visited.add(ghost_pos)
+        came_from = {}
+        came_from[ghost_pos] = None
+        while queue:
+            current = queue.popleft()
+            if current == player_pos:
+                path = []
+                current = player_pos
+
+                while current is not None:
+                    path.append(current)
+                    current = came_from[current]
+
+                path.reverse()
+                return path
+
+            directions = {
+                    (0, -1): "north",
+                    (0, 1): "south",
+                    (-1, 0): "west",
+                    (1, 0): "east"
+            }
+            for direction, direction_name in directions.items():
+                next_x = current[0] + direction[0]
+                next_y = current[1] + direction[1]
+                next_pos = (next_x, next_y)
+                if next_pos not in visited and maze.can_we_move(current[0], current[1], direction_name):
+                    visited.add(next_pos)
+                    came_from[next_pos] = current
+                    queue.append(next_pos)
+
+        return None

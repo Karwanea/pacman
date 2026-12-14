@@ -354,9 +354,9 @@ class Game:
                     self.pacgum_pos,
                     self.super_pacgum_pos
                 )
-                self.maze_obj.draw_score()
-                self.maze_obj.draw_lifes()
-                self.maze_obj.draw_time()
+                # self.maze_obj.draw_score()
+                # self.maze_obj.draw_lifes()
+                # self.maze_obj.draw_time()
 
 
             elif self.state == "pause_screen":
