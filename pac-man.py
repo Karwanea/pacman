@@ -329,6 +329,35 @@ class Game:
                 self.player.move(self.maze_obj, self.dt)
                 self.player.update_animation(self.dt)
                 self.player_pos = (self.player.maze_x, self.player.maze_y)
+
+                self.ghost.update_ghost(
+                    self.ghost.ghosts["red"],
+                    self.player_pos,
+                    self.maze_obj,
+                    self.dt
+                )
+
+                self.ghost.update_ghost(
+                    self.ghost.ghosts["blue"],
+                    self.player_pos,
+                    self.maze_obj,
+                    self.dt
+                )
+
+                self.ghost.update_ghost(
+                    self.ghost.ghosts["orange"],
+                    self.player_pos,
+                    self.maze_obj,
+                    self.dt
+                )
+
+                self.ghost.update_ghost(
+                    self.ghost.ghosts["pink"],
+                    self.player_pos,
+                    self.maze_obj,
+                    self.dt
+                )
+
                 self.pacgum_pos, self.super_pacgum_pos, self.score = self.pacgum_obj.eat_pacgum(
                             self.player_pos,
                             self.pacgum_pos,
@@ -341,10 +370,10 @@ class Game:
                 self.player.draw(self.screen)
         
                 self.ghost.draw_ghost(
-                    (1, 0),
-                    (-1, 0),
-                    (1, 0),
-                    (-1, 0),
+                    self.ghost.ghosts["red"]["direction"],
+                    self.ghost.ghosts["blue"]["direction"],
+                    self.ghost.ghosts["orange"]["direction"],
+                    self.ghost.ghosts["pink"]["direction"],
                     False,
                     self.dt
                 )
