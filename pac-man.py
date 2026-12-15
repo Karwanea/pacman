@@ -1,9 +1,9 @@
 import pygame
 from pygame import Surface
-from pac_ghost_mouv import FirstMaze
+from pac_ghost_mouv import FirstMaze, CheatMode
 import json
 import random
-from maze import Maze
+from maze import Maze, WriteDuringTheMaze
 from pac_gum import Pacgum
 from player import Player
 from ghost import GhostMouvement
@@ -90,39 +90,6 @@ class InputUser:
                 self.too_many_caractere = True
             if len(self.text_write) >= 1 and event.key == pygame.K_RETURN:
                 self.finished = True
-
-
-    # def handle_events(self, event):
-    #     if event.type == pygame.KEYDOWN:
-    #         print("KEYDOWN :", event.key, repr(event.unicode))
-
-    #         if event.key == pygame.K_BACKSPACE:
-    #             self.text_write = self.text_write[:-1]
-
-    #         elif self.keyboard_actif and len(self.text_write) < self.lenght_user:
-
-    #             if event.key == pygame.K_SPACE:
-    #                 self.text_write += " "
-
-    #             elif event.unicode.isalnum():
-    #                 self.text_write += event.unicode
-
-    #         self.too_many_caractere = (
-    #             len(self.text_write) >= self.lenght_user
-    #         )
-
-    #         if len(self.text_write) >= 1 and event.key in (
-    #             pygame.K_RETURN, pygame.K_KP_ENTER
-    #         ):
-    #             self.finished = True
-
-        # if event.type == pygame.MOUSEBUTTONDOWN:
-        #     if event.button == 1:
-        #         mouse_x, mouse_y = event.pos
-        #         if self.rect_enter_user.left <= mouse_x <= self.rect_enter_user.right and self.rect_enter_user.top <= mouse_y <= self.rect_enter_user.bottom:
-        #             self.keyboard_actif = True
-        #         else: 
-        #             self.keyboard_actif = False
 
 
     def draw_play_game(self, screen):
@@ -241,6 +208,10 @@ class Game:
         self.score_button = Button("HIGH SCORES", (self.middle_x, 800))
         self.pacman_mode = False
         self.ghost_mode = False
+        self.time_start = 300
+        self.write_during_the_maze = WriteDuringTheMaze(self.screen)
+        self.lifes = 3
+        self.cheat_mode = None
 
 
         self.player_pos = None
@@ -250,12 +221,14 @@ class Game:
         self.pacgum_obj = Pacgum(self.maze)
         self.pacgum_pos, self.super_pacgum_pos = self.pacgum_obj.pacgum_positions()
 
-        self.player = Player(self.player_pos)
+        self.player = Player(self.player_pos, self.pacman_mode)
         self.ghost = GhostMouvement(self.screen)
 
         self.dt = self.clock.tick(settings.FPS) / 1000
 
         self.score = 0
+
+        self.time = None
 
     def draw_menu(self):
         self.screen.fill("black")
@@ -301,6 +274,8 @@ class Game:
 
             if self.state == "play_game_screen":
                 self.player.handle_events(event)
+                self.cheat_mode = CheatMode()
+                # self.cheat_mode.handle_events()
 
 
     def run(self) -> None:
@@ -314,18 +289,6 @@ class Game:
             elif self.state == "user_input":
                 self.input_user.draw_play_game(self.screen)
             elif self.state == "play_game_screen":
-                
-
-                # if event.type == pygame.KEYDOWN:
-                #     elif event.key == pygame.K_d:
-                #         player.next_way = "east"
-                #     elif event.key == pygame.K_a:
-                #         player.next_way = "west"
-                #     elif event.key == pygame.K_w:
-                #         player.next_way = "north"
-                #     elif event.key == pygame.K_s:
-                #         player.next_way = "south"
-                # self.playgame.maze_limite(pause_state=False)
                 self.player.move(self.maze_obj, self.dt)
                 self.player.update_animation(self.dt)
                 self.player_pos = (self.player.maze_x, self.player.maze_y)
@@ -336,39 +299,66 @@ class Game:
                     self.maze_obj,
                     self.dt
                 )
-
                 self.ghost.update_ghost(
                     self.ghost.ghosts["blue"],
                     self.player_pos,
                     self.maze_obj,
                     self.dt
                 )
-
                 self.ghost.update_ghost(
                     self.ghost.ghosts["orange"],
                     self.player_pos,
                     self.maze_obj,
                     self.dt
                 )
-
                 self.ghost.update_ghost(
                     self.ghost.ghosts["pink"],
                     self.player_pos,
                     self.maze_obj,
                     self.dt
                 )
-
                 self.pacgum_pos, self.super_pacgum_pos, self.score = self.pacgum_obj.eat_pacgum(
                             self.player_pos,
                             self.pacgum_pos,
                             self.super_pacgum_pos,
                             self.score
                         )
-                
                 self.maze_obj.draw_maze(self.screen)
-        
                 self.player.draw(self.screen)
-        
+                self.ghost.draw_ghost(
+                    self.ghost.ghosts["red"]["direction"],
+                    self.ghost.ghosts["blue"]["direction"],
+                    self.ghost.ghosts["orange"]["direction"],
+                    self.ghost.ghosts["pink"]["direction"],
+                    False,
+                    self.dt
+                )
+                self.pacgum_obj.draw_pacgum(
+                    self.screen,
+                    self.pacgum_pos,
+                    self.super_pacgum_pos
+                )
+                self.write_during_the_maze.draw_score(self.score)
+                self.time = self.write_during_the_maze.draw_time(self.dt, self.time_start, pause_state=False)
+                if self.time <= 0:
+                    print("time's done")
+                self.write_during_the_maze.draw_lifes(self.lifes)
+                self.level_mode, self.ghost_mode, self.pacman_mode = self.cheat_mode.cheat_activate()
+
+
+                # if self.super_pacgum_pos == self.player_pos:
+
+
+
+
+            elif self.state == "pause_screen":
+                # self.playgame.maze_limite(pause_state=True)
+                self.maze_obj.draw_maze(self.screen)
+                self.player.draw(self.screen)
+                self.write_during_the_maze.draw_score(self.score)
+                self.time = self.write_during_the_maze.draw_time(self.dt, self.time_start, pause_state=True)
+                self.write_during_the_maze.draw_lifes(self.lifes)
+
                 self.ghost.draw_ghost(
                     self.ghost.ghosts["red"]["direction"],
                     self.ghost.ghosts["blue"]["direction"],
@@ -383,14 +373,6 @@ class Game:
                     self.pacgum_pos,
                     self.super_pacgum_pos
                 )
-                # self.maze_obj.draw_score()
-                # self.maze_obj.draw_lifes()
-                # self.maze_obj.draw_time()
-
-
-            elif self.state == "pause_screen":
-                # self.playgame.maze_limite(pause_state=True)
-
                 overlay = pygame.Surface((self.width, self.height))
                 overlay.fill((0, 0, 0))
                 overlay.set_alpha(150)

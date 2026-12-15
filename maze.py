@@ -14,6 +14,7 @@ class Maze:
         self.entry = self.generator.maze_entry
         self.exit = self.generator.maze_exit
         self.pac_walls = self.pacman_walls()
+        self.time = 0
 
 
 
@@ -94,6 +95,7 @@ class Maze:
                         screen, (40, 100, 255), (x1, y1), (x1, y2), 3
                     )
 
+
     def draw_marker(self, screen, position, color):
         x, y = position
 
@@ -117,38 +119,41 @@ class Maze:
         )
 
 
-    def draw_score(self, screen, score, WINDOW_WIDTH, WINDOW_HEIGHT):
-        self.width = WINDOW_WIDTH
-        self.height = WINDOW_HEIGHT
-        self.middle_y = WINDOW_HEIGHT // 2
-        self.middle_x = WINDOW_WIDTH // 2        
-        font = pygame.font.Font("fonts/police_pacman.ttf", 15)
-        self.score_text = font.render(f"score : {score}", True, "white")
+class WriteDuringTheMaze:
+    def __init__(self,
+                 screen
+                 
+        ):
+            self.screen = screen
+            self.width = settings.WINDOW_WIDTH
+            self.height = settings.WINDOW_HEIGHT
+            self.middle_y = settings.WINDOW_HEIGHT // 2
+            self.middle_x = settings.WINDOW_WIDTH // 2
+            self.font = pygame.font.Font("fonts/police_pacman.ttf", 15)
+            self.timer_initializer = False
+
+    def draw_score(self, score):      
+        self.score_text = self.font.render(f"score : {score}", True, "white")
         self.score_text_pos= self.score_text.get_rect(center=(self.middle_x - 300, self.middle_y - 500))
-        screen.blit(self.score_text, self.score_text_pos)
-
-    
-    def draw_lifes(self, screen, lifes, WINDOW_WIDTH, WINDOW_HEIGHT):
-        self.width = WINDOW_WIDTH
-        self.height = WINDOW_HEIGHT
-        self.middle_y = WINDOW_HEIGHT // 2
-        self.middle_x = WINDOW_WIDTH // 2
-        font = pygame.font.Font("fonts/police_pacman.ttf", 15)
-        self.lifes_text = font.render(f"lifes : {lifes}", True, "white")
-        self.lifes_text_pos= self.lifes_text.get_rect(center=(self.middle_x - 200, self.middle_y - 500))
-        screen.blit(self.score_text, self.score_text_pos)
+        self.screen.blit(self.score_text, self.score_text_pos)
 
 
-    def draw_time(self, screen, time, WINDOW_WIDTH, WINDOW_HEIGHT):
-        self.width = WINDOW_WIDTH
-        self.height = WINDOW_HEIGHT
-        self.middle_y = WINDOW_HEIGHT // 2
-        self.middle_x = WINDOW_WIDTH // 2
-        font = pygame.font.Font("fonts/police_pacman.ttf", 15)
-        self.time_text = font.render(f"time : {time}", True, "white")
+    def draw_time(self, dt, time_start, pause_state):
+        if self.timer_initializer == False:
+            self.time = time_start
+            self.timer_initializer = True
+        elif self.timer_initializer == True:
+            if pause_state == True:
+                self.time = self.time
+            elif pause_state == False:
+                self.time -= dt
+        self.time_text = self.font.render(f"time : {int(self.time)}", True, "white")
         self.time_text_pos= self.time_text.get_rect(center=(self.middle_x - 100, self.middle_y - 500))
-        screen.blit(self.score_text, self.score_text_pos)
-
-
-
-    
+        self.screen.blit(self.time_text, self.time_text_pos)
+        return self.time
+        
+        
+    def draw_lifes(self, lifes):
+        self.lifes_text = self.font.render(f"lifes : {lifes}", True, "white")
+        self.lifes_text_pos= self.lifes_text.get_rect(center=(self.middle_x + 100, self.middle_y - 500))
+        self.screen.blit(self.lifes_text, self.lifes_text_pos)

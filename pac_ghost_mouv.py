@@ -268,6 +268,9 @@ class CheatMode:
         return self.level_mode, self.ghost_mode, self.pacman_mode
 
 
+
+
+
 class FirstMaze:
     def __init__(self, 
         screen, 

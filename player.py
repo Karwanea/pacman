@@ -4,12 +4,17 @@ import settings
 
 
 class Player:
-    def __init__(self, player):
+    def __init__(self, player, pacman_mode):
         self.maze_x = settings.MAZE_COLS // 2 - 1
         self.maze_y = settings.MAZE_ROWS // 2 - 1
         self.animation_timer = 0
         self.animation_delay = 0.15
         self.mouth_open = True
+        self.pacman_mode = pacman_mode
+        if self.pacman_mode == True:
+            settings.PLAYER_SPEED += 15
+        
+
 
         self.player_x = (
             settings.MARGIN_X
@@ -56,6 +61,15 @@ class Player:
                 self.next_way = "north"
             elif event.key == pygame.K_s:
                 self.next_way = "south"
+            # keys = pygame.key.get_pressed()
+            # if self.minus_level == False and keys[pygame.K_KP_MINUS]:
+            #     self.minus_level = True
+            # if self.plus_level == False and keys[pygame.K_KP_PLUS]:
+            #     self.plus_level = True
+            # if self.cheat_pressed == False and keys[pygame.K_KP_ENTER]:
+            #     self.cheat_pressed = True
+            # elif self.cheat_pressed == True and keys[pygame.K_KP_PERIOD]:
+            #     self.cheat_pressed = False
 
 
 
