@@ -86,6 +86,9 @@ class Player:
             self.player_y -= distance
 
     def move(self, maze, dt):
+        if self.reverse_direction(self.way, self.next_way):
+            if maze.can_we_move(self.maze_x, self.maze_y, self.next_way):
+                self.way = self.next_way
         if self.way == "east":
             distance = self.player_x - self.reference_pos[0]
         elif self.way == "west":
@@ -143,3 +146,13 @@ class Player:
             image = self.pac_closed
 
         screen.blit(image, (self.player_x, self.player_y))
+
+    def reverse_direction(self, current_way, next_way):
+        reverse_directions = {
+            "east": "west",
+            "west": "east",
+            "north": "south",
+            "south": "north"
+        }
+
+        return reverse_directions[current_way] == next_way

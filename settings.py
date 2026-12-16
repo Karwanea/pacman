@@ -1,6 +1,3 @@
-# import pygame
-
-
 # Window settings
 WINDOW_WIDTH = 1200
 WINDOW_HEIGHT = 1200
@@ -25,17 +22,10 @@ FPS = 55
 # Score settings
 PACGUM_SCORE = 10
 SUPER_PACGUM_SCORE = 50
+GHOST_SCORE = 200
 
-# middle_x = WINDOW_WIDTH  / 2
-# middle_y = WINDOW_HEIGHT / 2
+# Super Pacgum mode
+SUPER_MODE_DURATION = 8.0
 
-
-# circle_pos = pygame.Vector2(middle_x, middle_y)
-
-# rect_pos = pygame.Rect(200, 200, 800, 800)
-
-# player_pos = pygame.Vector2(200, 200)
-
-# ghost_pos = pygame.Vector2(400, 400)
-
-# player_mouv = pygame.Vector2(1, 0)
+# After eaten Ghost
+GHOST_RESPAWN_DURATION = 8.0

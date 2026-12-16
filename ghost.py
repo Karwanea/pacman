@@ -7,9 +7,7 @@ from collections import deque
 
 class GhostMouvement:
 
-    def __init__(self, 
-            screen, cheat_mode=None
-    ):
+    def __init__(self, screen, cheat_mode=None):
         pygame.init()
         self.screen = screen
         self.cheat_mode = cheat_mode
@@ -56,42 +54,57 @@ class GhostMouvement:
         self.ghosts = {
             "red": {
                 "maze_pos": (0, 0),
+                "spawn_pos": (0, 0),
                 "direction": (0, 0),
                 "distance": 0,
                 "reference_pos": pygame.Vector2(
                     settings.MARGIN_X + offset,
                     settings.MARGIN_Y + offset
-                )
+                ),
+                "status": "chase",
+                "respawn_timer": 0
             },
             "blue": {
                 "maze_pos": (settings.MAZE_COLS - 1, 0),
+                "spawn_pos": (settings.MAZE_COLS - 1, 0),
                 "direction": (0, 0),
                 "distance": 0,
                 "reference_pos": pygame.Vector2(
                     settings.MARGIN_X + (settings.MAZE_COLS - 1) * settings.CELL_SIZE + offset,
                     settings.MARGIN_Y + offset
-                )
+                ),
+                "status": "chase",
+                "respawn_timer": 0
             },
             "orange": {
                 "maze_pos": (0, settings.MAZE_ROWS - 1),
+                "spawn_pos": (0, settings.MAZE_ROWS - 1),
                 "direction": (0, 0),
                 "distance": 0,
                 "reference_pos": pygame.Vector2(
                     settings.MARGIN_X + offset,
-                    settings.MARGIN_Y + offset + (settings.MAZE_ROWS - 1) * settings.CELL_SIZE + offset
-                )
+                    settings.MARGIN_Y + (settings.MAZE_ROWS - 1) * settings.CELL_SIZE + offset
+                ),
+                "status": "chase",
+                "respawn_timer": 0
             },
             "pink": {
                 "maze_pos": (
                     settings.MAZE_COLS - 1,
                     settings.MAZE_ROWS - 1
                 ),
+                "spawn_pos": (
+                                    settings.MAZE_COLS - 1,
+                                    settings.MAZE_ROWS - 1
+                                ),
                 "direction": (0, 0),
                 "distance": 0,
                 "reference_pos": pygame.Vector2(
                     settings.MARGIN_X + (settings.MAZE_COLS - 1) * settings.CELL_SIZE + offset,
                     settings.MARGIN_Y + (settings.MAZE_ROWS - 1) * settings.CELL_SIZE + offset
-                )
+                ),
+                "status": "chase",
+                "respawn_timer": 0
             }
         }
 
@@ -126,11 +139,26 @@ class GhostMouvement:
             orange_direction = (0, 0)
             pink_direction = (0, 0)
 
+        if self.ghosts["red"]["status"] == "eaten":
+            red_direction = None
+
+        if self.ghosts["blue"]["status"] == "eaten":
+            blue_direction = None
+
+        if self.ghosts["orange"]["status"] == "eaten":
+            orange_direction = None
+
+        if self.ghosts["pink"]["status"] == "eaten":
+            pink_direction = None
+
         self.anim_timer_ghost_red += dt
         self.anim_timer_ghost_blue += dt
         self.anim_timer_ghost_orange += dt
         self.anim_timer_ghost_pink += dt
-        if red_direction == (0, -1):
+
+        if red_direction is None:
+            pass
+        elif red_direction == (0, -1):
             self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_up_1, self.red_up_2)
         elif red_direction == (0, 1):
             self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_down_1, self.red_down_2)
@@ -141,7 +169,9 @@ class GhostMouvement:
         elif red_direction == (0, 0):
             self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_up_1, self.red_up_2)
 
-        if blue_direction == (0, -1):
+        if blue_direction is None:
+            pass
+        elif blue_direction == (0, -1):
             self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_up_1, self.blue_up_2)
         elif blue_direction == (0, 1):
             self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_down_1, self.blue_down_2)
@@ -151,8 +181,10 @@ class GhostMouvement:
             self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_right_1, self.blue_right_2)
         elif blue_direction == (0, 0):
             self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_up_1, self.blue_up_2)
-        
-        if orange_direction == (0, -1):
+
+        if orange_direction is None:
+            pass
+        elif orange_direction == (0, -1):
             self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_up_1, self.orange_up_2)
         elif orange_direction == (0, 1):
             self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_down_1, self.orange_down_2)
@@ -162,8 +194,10 @@ class GhostMouvement:
             self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_right_1, self.orange_right_2)
         elif orange_direction == (0, 0):
             self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_up_1, self.orange_up_2)
-        
-        if pink_direction == (0, -1):
+
+        if pink_direction is None:
+            pass        
+        elif pink_direction == (0, -1):
             self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_up_1, self.pink_up_2)
         elif pink_direction == (0, 1):
             self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_down_1, self.pink_down_2)
@@ -291,6 +325,9 @@ class GhostMouvement:
         return False
 
     def update_ghost(self, ghost, player_pos, maze, dt):
+        if ghost["status"] == "eaten":
+            return
+
         ghost_pos = ghost["maze_pos"]
 
         if ghost["distance"] != 0:

@@ -8,6 +8,7 @@ from pac_gum import Pacgum
 from player import Player
 from ghost import GhostMouvement
 import settings
+from game_mode import GameMode
 
 
 class Button:
@@ -224,6 +225,8 @@ class Game:
         self.player = Player(self.player_pos, self.pacman_mode)
         self.ghost = GhostMouvement(self.screen)
 
+        self.game_mode = GameMode()
+
         self.dt = self.clock.tick(settings.FPS) / 1000
 
         self.score = 0
@@ -280,6 +283,7 @@ class Game:
 
     def run(self) -> None:
         while self.running:
+            self.dt = self.clock.tick(settings.FPS) / 1000
             self.handle_events()
             self.screen.fill("black")
             if self.state == "menu_screen":
@@ -299,30 +303,68 @@ class Game:
                     self.maze_obj,
                     self.dt
                 )
+                self.game_mode.update_ghost_respawn(
+                    self.ghost.ghosts["red"],
+                    self.dt
+                )
+
                 self.ghost.update_ghost(
                     self.ghost.ghosts["blue"],
                     self.player_pos,
                     self.maze_obj,
                     self.dt
                 )
+                self.game_mode.update_ghost_respawn(
+                    self.ghost.ghosts["blue"],
+                    self.dt
+                )
+
                 self.ghost.update_ghost(
                     self.ghost.ghosts["orange"],
                     self.player_pos,
                     self.maze_obj,
                     self.dt
                 )
+                self.game_mode.update_ghost_respawn(
+                    self.ghost.ghosts["orange"],
+                    self.dt
+                )
+
                 self.ghost.update_ghost(
                     self.ghost.ghosts["pink"],
                     self.player_pos,
                     self.maze_obj,
                     self.dt
                 )
+                self.game_mode.update_ghost_respawn(
+                    self.ghost.ghosts["pink"],
+                    self.dt
+                )
+
+                self.game_mode.update_super_mode(self.dt)
+
+                if self.player_pos in self.super_pacgum_pos:
+                    self.game_mode.activate_super_mode()
+
                 self.pacgum_pos, self.super_pacgum_pos, self.score = self.pacgum_obj.eat_pacgum(
                             self.player_pos,
                             self.pacgum_pos,
                             self.super_pacgum_pos,
                             self.score
                         )
+
+                ghost, collided = self.game_mode.check_collision(
+                    self.player,
+                    self.ghost.ghosts
+                )
+
+                if collided:
+                    event, ghost = self.game_mode.handle_collision(ghost)
+
+                    if event == "ghost_eaten":
+                        if self.game_mode.eat_ghost(ghost):
+                            self.score += settings.GHOST_SCORE
+
                 self.maze_obj.draw_maze(self.screen)
                 self.player.draw(self.screen)
                 self.ghost.draw_ghost(
@@ -389,7 +431,6 @@ class Game:
 
 
             pygame.display.flip()
-            self.clock.tick(60)
         pygame.quit()
 
 
