@@ -342,3 +342,41 @@ class GhostMouvement:
 
         ghost["direction"] = direction
         self.move_ghost(ghost, ghost["direction"], dt)
+
+
+
+    def create_distance_map(self, player_pos, maze):
+        queue = deque()
+        distances = {}
+
+        queue.append(player_pos)
+        distances[player_pos] = 0
+
+        directions = {
+            (0, -1): "north",
+            (0, 1): "south",
+            (-1, 0): "west",
+            (1, 0): "east"
+        }
+
+        while queue:
+            current = queue.popleft()
+
+            for direction, direction_name in directions.items():
+                next_x = current[0] + direction[0]
+                next_y = current[1] + direction[1]
+                next_pos = (next_x, next_y)
+
+                if next_pos not in distances:
+                    if maze.can_we_move(current[0], current[1], direction_name):
+                        distances[next_pos] = distances[current] + 1
+                        queue.append(next_pos)
+
+        return distances
+        
+    def find_flee_direction(self, ghost, player_pos, maze):
+        if ghost["status"] == "eaten":
+            return None
+
+        ghost_pos = ghost["maze_pos"]
+        mapping_distance = self.create_distance_map(player_pos, maze)
