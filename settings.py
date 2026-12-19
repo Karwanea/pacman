@@ -16,6 +16,12 @@ MAZE_SEED = 44
 PLAYER_SIZE = 40
 PLAYER_SPEED = 140
 
+# Ghosts settings
+GHOST_SPEED = 100
+
+# Levels settings
+ACTUAL_LEVEL = 1
+
 # Game settings
 FPS = 55
 

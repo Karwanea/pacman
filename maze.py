@@ -157,3 +157,9 @@ class WriteDuringTheMaze:
         self.lifes_text = self.font.render(f"lifes : {lifes}", True, "white")
         self.lifes_text_pos= self.lifes_text.get_rect(center=(self.middle_x + 100, self.middle_y - 500))
         self.screen.blit(self.lifes_text, self.lifes_text_pos)
+
+
+    def draw_level(self):
+            self.level_text = self.font.render(f"level : {settings.ACTUAL_LEVEL}", True, "white")
+            self.level_text_pos= self.level_text.get_rect(center=(self.middle_x, self.middle_y + 500))
+            self.screen.blit(self.level_text, self.level_text_pos)

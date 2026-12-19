@@ -212,7 +212,7 @@ class Game:
         self.time_start = 300
         self.write_during_the_maze = WriteDuringTheMaze(self.screen)
         self.lifes = 3
-        self.cheat_mode = None
+        self.cheat_mode = CheatMode()
 
 
         self.player_pos = None
@@ -277,7 +277,7 @@ class Game:
 
             if self.state == "play_game_screen":
                 self.player.handle_events(event)
-                self.cheat_mode = CheatMode()
+                # self.cheat_mode = CheatMode()
                 # self.cheat_mode.handle_events()
 
 
@@ -385,10 +385,9 @@ class Game:
                 if self.time <= 0:
                     print("time's done")
                 self.write_during_the_maze.draw_lifes(self.lifes)
-                self.level_mode, self.ghost_mode, self.pacman_mode = self.cheat_mode.cheat_activate()
-
-
-                # if self.super_pacgum_pos == self.player_pos:
+                self.write_during_the_maze.draw_level()
+                # self.level_mode, self.ghost_mode, self.pacman_mode = self.cheat_mode.cheat_activate()
+                self.cheat_mode.cheat_activate()
 
 
 
@@ -400,6 +399,7 @@ class Game:
                 self.write_during_the_maze.draw_score(self.score)
                 self.time = self.write_during_the_maze.draw_time(self.dt, self.time_start, pause_state=True)
                 self.write_during_the_maze.draw_lifes(self.lifes)
+                self.write_during_the_maze.draw_level()
 
                 self.ghost.draw_ghost(
                     self.ghost.ghosts["red"]["direction"],

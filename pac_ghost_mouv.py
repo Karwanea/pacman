@@ -1,5 +1,6 @@
 import pygame
 import import_image
+import settings
 
 
 class GhostMouvement:
@@ -245,8 +246,14 @@ class CheatMode:
         keys = pygame.key.get_pressed()
         if self.minus_level == False and keys[pygame.K_KP_MINUS]:
             self.minus_level = True
+            if settings.ACTUAL_LEVEL >= 2:
+                settings.ACTUAL_LEVEL = settings.ACTUAL_LEVEL - 1
+            self.minus_level = False
         if self.plus_level == False and keys[pygame.K_KP_PLUS]:
             self.plus_level = True
+            if settings.ACTUAL_LEVEL <= 9:
+                settings.ACTUAL_LEVEL = settings.ACTUAL_LEVEL + 1
+            self.plus_level = False
         if self.cheat_pressed == False and keys[pygame.K_KP_ENTER]:
             self.cheat_pressed = True
         elif self.cheat_pressed == True and keys[pygame.K_KP_PERIOD]:
@@ -255,17 +262,24 @@ class CheatMode:
 
     def cheat_activate(self):
         self.handle_events()
-        if self.minus_level == True:
-            self.level_mode = -1
-        if self.plus_level == True:
-            self.level_mode = 1
+        # if self.minus_level == True:
+        #     # self.level_mode = -1
+            
+            
+        # elif self.plus_level == True:
+        #     # self.level_mode = 1
+            
         if self.cheat_pressed == True:
-            self.ghost_mode = True
-            self.pacman_mode = True
-        if self.cheat_pressed == False:
-            self.ghost_mode = False
-            self.pacman_mode = False
-        return self.level_mode, self.ghost_mode, self.pacman_mode
+            # self.ghost_mode = True
+            # self.pacman_mode = True
+            settings.PLAYER_SPEED = 300
+            settings.GHOST_SPEED = 0
+        elif self.cheat_pressed == False:
+            # self.ghost_mode = False
+            # self.pacman_mode = False
+            settings.PLAYER_SPEED = 140
+            settings.GHOST_SPEED = 100
+        # return self.level_mode, self.ghost_mode, self.pacman_mode
 
 
 

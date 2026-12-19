@@ -108,7 +108,7 @@ class GhostMouvement:
             }
         }
 
-        self.speed = 100
+        self.speed = settings.GHOST_SPEED
 
         self.mouv_ghost_red = True
         self.mouv_ghost_blue = False
@@ -288,7 +288,7 @@ class GhostMouvement:
         dx = direction[0]
         dy = direction[1]
 
-        movement = self.speed * dt
+        movement = settings.GHOST_SPEED * dt
         
         remaining_distance = settings.CELL_SIZE - ghost["distance"]
         actual_movement = min(movement, remaining_distance)
