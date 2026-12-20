@@ -242,26 +242,26 @@ class CheatMode:
         self.plus_level = False
 
 
-    def handle_events(self):
-        keys = pygame.key.get_pressed()
-        if self.minus_level == False and keys[pygame.K_KP_MINUS]:
-            self.minus_level = True
-            if settings.ACTUAL_LEVEL >= 2:
-                settings.ACTUAL_LEVEL = settings.ACTUAL_LEVEL - 1
-            self.minus_level = False
-        if self.plus_level == False and keys[pygame.K_KP_PLUS]:
-            self.plus_level = True
-            if settings.ACTUAL_LEVEL <= 9:
-                settings.ACTUAL_LEVEL = settings.ACTUAL_LEVEL + 1
-            self.plus_level = False
-        if self.cheat_pressed == False and keys[pygame.K_KP_ENTER]:
-            self.cheat_pressed = True
-        elif self.cheat_pressed == True and keys[pygame.K_KP_PERIOD]:
-            self.cheat_pressed = False
+    def handle_events(self, event):
+        if event.type == pygame.KEYDOWN:
+            if self.minus_level == False and event.key == pygame.K_KP_MINUS:
+                self.minus_level = True
+                if settings.ACTUAL_LEVEL >= 2:
+                    settings.ACTUAL_LEVEL = settings.ACTUAL_LEVEL - 1
+                self.minus_level = False
+            if self.plus_level == False and event.key == pygame.K_KP_PLUS:
+                self.plus_level = True
+                if settings.ACTUAL_LEVEL <= 9:
+                    settings.ACTUAL_LEVEL = settings.ACTUAL_LEVEL + 1
+                self.plus_level = False
+            if self.cheat_pressed == False and event.key == pygame.K_KP_ENTER:
+                self.cheat_pressed = True
+            elif self.cheat_pressed == True and event.key == pygame.K_KP_PERIOD:
+                self.cheat_pressed = False
 
 
     def cheat_activate(self):
-        self.handle_events()
+        # self.handle_events()
         # if self.minus_level == True:
         #     # self.level_mode = -1
             

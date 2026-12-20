@@ -278,7 +278,7 @@ class Game:
             if self.state == "play_game_screen":
                 self.player.handle_events(event)
                 # self.cheat_mode = CheatMode()
-                # self.cheat_mode.handle_events()
+                self.cheat_mode.handle_events(event)
 
 
     def run(self) -> None:
