@@ -7,6 +7,7 @@ class GameMode:
     def __init__(self):
         self.super_mode = False
         self.super_mode_timer = 0
+        self.cheat_mode = None
 
     def check_collision(self, player, ghosts):
         #pygame.Rect(x, y, width, height)
@@ -32,12 +33,17 @@ class GameMode:
         return None, False
 
     def handle_collision(self, ghost):
-        #Normal Mode
-        if not self.super_mode:
-            return "player_hit", ghost
-        #Super_pacgum Mode
-        elif self.super_mode:
+        # #Normal Mode
+        # if not self.super_mode:
+        #     return "player_hit", ghost
+        # #Super_pacgum Mode
+        # elif self.super_mode or self.cheat_mode:
+        #     return "ghost_eaten", ghost
+        if self.super_mode or self.cheat_mode:
             return "ghost_eaten", ghost
+        else:
+            return "player_hit", ghost
+    
 
     def activate_super_mode(self):
         self.super_mode = True
@@ -75,3 +81,24 @@ class GameMode:
                 )
                 ghost["status"] = "chase"
                 ghost["respawn_timer"] = 0
+
+    def all_ghosts_respawn(self, ghosts):
+        for ghost in ghosts.values():
+            ghost["maze_pos"] = ghost["spawn_pos"]
+            ghost["direction"] = (0, 0)
+            ghost["distance"] = 0
+
+            spawn_x, spawn_y = ghost["spawn_pos"]
+            offset = (settings.CELL_SIZE - 35) // 2
+            ghost["reference_pos"] = pygame.Vector2(
+                settings.MARGIN_X + spawn_x * settings.CELL_SIZE + offset,
+                settings.MARGIN_Y + spawn_y * settings.CELL_SIZE + offset
+            )
+            ghost["status"] = "chase"
+    
+
+    def activate_cheat_mode(self):
+        self.cheat_mode = True
+
+    def deactivate_cheat_mode(self):
+        self.cheat_mode = False

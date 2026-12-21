@@ -174,6 +174,7 @@ class HighScores:
             for index in range(len(self.players)):
                 if self.players[index]["score"] == min_score["score"]:
                     self.players[index] = save_player
+                    break
             self.players_dict = {"players": self.players}
             with open("players.json", "w") as file:
                 json.dump(self.players_dict, file, indent=4)
@@ -182,15 +183,51 @@ class HighScores:
                 json.dump(self.players_dict, file)
 
 
+class EndGame:
+    def __init__(
+            self, screen
+    ):
+        self.screen = screen
+        self.middle_y = settings.WINDOW_HEIGHT // 2
+        self.middle_x = settings.WINDOW_WIDTH // 2
+        self.font = pygame.font.Font("fonts/police_pacman.ttf", 100)
+        self.little_font = pygame.font.Font("fonts/police_pacman.ttf", 50)
+        self.game_over = self.font.render("GAME OVER", True, "red")
+        self.game_over_pos = self.game_over.get_rect(center=(self.middle_x, self.middle_y - 300))
+
+    
+    def no_more_time(self):
+        self.screen.fill("black")
+        self.screen.blit(self.game_over, self.game_over_pos)
+        self.no_time = self.little_font.render("no time's left", True, "grey")
+        self.no_time_pos = self.no_time.get_rect(center=(self.middle_x, self.middle_y ))
+        self.screen.blit(self.no_time, self.no_time_pos)
+
+
+    def no_more_lifes(self):
+        self.screen.fill("black")
+        self.screen.blit(self.game_over, self.game_over_pos)
+        self.no_lifes = self.little_font.render("no life's left", True, "grey")
+        self.no_lifes_pos = self.no_lifes.get_rect(center=(self.middle_x, self.middle_y ))
+        self.screen.blit(self.no_lifes, self.no_lifes_pos)
+
+
+    def you_did_it(self):
+        self.screen.fill("black")
+        self.finished = self.little_font.render("GG MATE", True, "yellow")
+        self.finished_pos = self.finished.get_rect(center=(self.middle_x, self.middle_y ))
+        self.screen.blit(self.finished, self.finished_pos)
+
+
+
 class Game:
     def __init__(self,
-            WINDOW_WIDTH, WINDOW_HEIGHT
     ):
         pygame.init()
         pygame.key.set_repeat(500, 50)
-        self.width = WINDOW_WIDTH
-        self.height = WINDOW_HEIGHT
-        self.screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+        self.width = settings.WINDOW_WIDTH
+        self.height = settings.WINDOW_HEIGHT
+        self.screen = pygame.display.set_mode((settings.WINDOW_WIDTH, settings.WINDOW_HEIGHT))
         self.playgame = None
         self.input_user = None
         self.high_score = HighScores(self.screen, self.width, self.height)
@@ -202,8 +239,8 @@ class Game:
         self.state = "menu_screen"
         font = pygame.font.Font("fonts/police_pacman.ttf", 150)
         self.title_pacman = font.render("PAC-MAN", True, "yellow")
-        self.middle_y = WINDOW_HEIGHT // 2
-        self.middle_x = WINDOW_WIDTH // 2
+        self.middle_y = settings.WINDOW_HEIGHT // 2
+        self.middle_x = settings.WINDOW_WIDTH // 2
         self.title_pacman_pos = self.title_pacman.get_rect(center=(self.middle_x, self.middle_y - 300))
         self.play_button = Button("PLAY GAME", (self.middle_x, 600))
         self.score_button = Button("HIGH SCORES", (self.middle_x, 800))
@@ -213,15 +250,15 @@ class Game:
         self.write_during_the_maze = WriteDuringTheMaze(self.screen)
         self.lifes = 3
         self.cheat_mode = CheatMode()
-
-
+        self.cheatmode_statu = None
+        self.input_user = InputUser(self.width, self.height)
         self.player_pos = None
         self.maze_obj = Maze()
         self.maze = self.maze_obj.maze
-
+        self.end_game = EndGame(self.screen)
         self.pacgum_obj = Pacgum(self.maze)
         self.pacgum_pos, self.super_pacgum_pos = self.pacgum_obj.pacgum_positions()
-
+        self.game_over_timer = 3.0
         self.player = Player(self.player_pos, self.pacman_mode)
         self.ghost = GhostMouvement(self.screen)
 
@@ -346,6 +383,15 @@ class Game:
                 if self.player_pos in self.super_pacgum_pos:
                     self.game_mode.activate_super_mode()
 
+                if self.cheatmode_statu == True:
+                    self.game_mode.activate_cheat_mode()
+
+                elif self.cheatmode_statu == False:
+                    self.game_mode.deactivate_cheat_mode()
+
+                # elif not self.cheat_mode and self.player_pos not in self.super_pacgum_pos:
+
+
                 self.pacgum_pos, self.super_pacgum_pos, self.score = self.pacgum_obj.eat_pacgum(
                             self.player_pos,
                             self.pacgum_pos,
@@ -364,6 +410,10 @@ class Game:
                     if event == "ghost_eaten":
                         if self.game_mode.eat_ghost(ghost):
                             self.score += settings.GHOST_SCORE
+                    elif event == "player_hit":
+                        self.lifes -= 1
+                        self.player.respawn_pac()
+                        self.game_mode.all_ghosts_respawn(self.ghost.ghosts)
 
                 self.maze_obj.draw_maze(self.screen)
                 self.player.draw(self.screen)
@@ -382,14 +432,20 @@ class Game:
                 )
                 self.write_during_the_maze.draw_score(self.score)
                 self.time = self.write_during_the_maze.draw_time(self.dt, self.time_start, pause_state=False)
-                if self.time <= 0:
-                    print("time's done")
                 self.write_during_the_maze.draw_lifes(self.lifes)
                 self.write_during_the_maze.draw_level()
                 # self.level_mode, self.ghost_mode, self.pacman_mode = self.cheat_mode.cheat_activate()
-                self.cheat_mode.cheat_activate()
+                self.cheatmode_statu = self.cheat_mode.cheat_activate()
 
+                if self.time <= 0:
+                    print("time's done")
+                    self.state = "no_more_time_screen"
 
+                if self.lifes == 0:
+                    self.state = "no_more_life_screen"
+
+                if not self.pacgum_pos and not self.super_pacgum_pos:
+                    self.state = "level_finished"
 
 
             elif self.state == "pause_screen":
@@ -421,19 +477,38 @@ class Game:
                 self.screen.blit(overlay, (0, 0))
                 self.confirmation = self.pause_screen.draw_pause()
                 if self.confirmation == True:
-                    self.final_score = random.randint(300, 10000)
-                    self.input_user = InputUser(self.width, self.height)
+                    self.final_score = self.score
                     self.state = "user_input"
                     self.pause_state = False
                 elif self.confirmation == False:
                     self.state = "play_game_screen"
                     self.pause_state = False
 
+            elif self.state == "no_more_life_screen":
+                self.end_game.no_more_lifes()
+                self.game_over_timer -= self.dt
+                self.final_score = self.score
+                if self.game_over_timer <= 0:
+                    self.state = "user_input"
+
+            elif self.state == "no_more_time_screen":
+                self.end_game.no_more_time()
+                self.game_over_timer -= self.dt
+                self.final_score = self.score
+                if self.game_over_timer <= 0:
+                    self.state = "user_input"
+
+            elif self.state == "level_finished":
+                self.end_game.you_did_it()
+                self.game_over_timer -= self.dt
+                self.final_score = self.score
+                if self.game_over_timer <= 0:
+                    self.state = "user_input"
 
             pygame.display.flip()
         pygame.quit()
 
 
 if __name__ == "__main__":
-    game = Game(1200, 1200)
+    game = Game()
     game.run()

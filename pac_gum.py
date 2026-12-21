@@ -71,7 +71,7 @@ class Pacgum:
         return positions
 
     def pacgum_remove_5percent(self, positions):
-        remove_count = int(len(positions) * 0.05)
+        remove_count = int(len(positions) * 0.75)
 
         remove_positions = random.sample(positions, remove_count)
 

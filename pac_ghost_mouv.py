@@ -240,6 +240,7 @@ class CheatMode:
         self.cheat_pressed = False
         self.minus_level = False
         self.plus_level = False
+        self.cheat_mode = False
 
 
     def handle_events(self, event):
@@ -270,16 +271,20 @@ class CheatMode:
         #     # self.level_mode = 1
             
         if self.cheat_pressed == True:
+            self.cheat_mode = True
             # self.ghost_mode = True
             # self.pacman_mode = True
             settings.PLAYER_SPEED = 300
             settings.GHOST_SPEED = 0
         elif self.cheat_pressed == False:
+            self.cheat_mode = False
             # self.ghost_mode = False
             # self.pacman_mode = False
             settings.PLAYER_SPEED = 140
             settings.GHOST_SPEED = 100
         # return self.level_mode, self.ghost_mode, self.pacman_mode
+        return self.cheat_mode
+
 
 
 

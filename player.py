@@ -28,6 +28,9 @@ class Player:
             + settings.CELL_SIZE // 2 - 18
         )
 
+        self.spawn_x = self.player_x
+        self.spawn_y = self.player_y
+
         self.way = "east"
         self.next_way = "east"
 
@@ -156,3 +159,10 @@ class Player:
         }
 
         return reverse_directions[current_way] == next_way
+
+    def respawn_pac(self):
+        self.player_x = self.spawn_x
+        self.player_y = self.spawn_y
+        self.maze_x = settings.MAZE_COLS // 2 - 1
+        self.maze_y = settings.MAZE_ROWS // 2 - 1
+        self.reference_pos = (self.player_x, self.player_y)
