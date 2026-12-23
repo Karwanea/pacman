@@ -48,6 +48,23 @@ class GhostMouvement:
         self.pink_down_1 = pygame.transform.scale(import_image.img_pink_down_1, (35, 35))
         self.pink_down_2 = pygame.transform.scale(import_image.img_pink_down_2, (35, 35))
 
+        self.panic_right_1 = pygame.transform.scale(import_image.img_panic_right_1, (35, 35))
+        self.panic_right_2 = pygame.transform.scale(import_image.img_panic_right_2, (35, 35))
+        self.panic_left_1 = pygame.transform.scale(import_image.img_panic_left_1, (35, 35))
+        self.panic_left_2 = pygame.transform.scale(import_image.img_panic_left_2, (35, 35))
+        self.panic_up_1 = pygame.transform.scale(import_image.img_panic_up_1, (35, 35))
+        self.panic_up_2 = pygame.transform.scale(import_image.img_panic_up_2, (35, 35))
+        self.panic_down_1 = pygame.transform.scale(import_image.img_panic_down_1, (35, 35))
+        self.panic_down_2 = pygame.transform.scale(import_image.img_panic_down_2, (35, 35))
+
+        self.panic_white_right_1 = pygame.transform.scale(import_image.img_panic_white_right_1, (35, 35))
+        self.panic_white_right_2 = pygame.transform.scale(import_image.img_panic_white_right_2, (35, 35))
+        self.panic_white_left_1 = pygame.transform.scale(import_image.img_panic_white_left_1, (35, 35))
+        self.panic_white_left_2 = pygame.transform.scale(import_image.img_panic_white_left_2, (35, 35))
+        self.panic_white_up_1 = pygame.transform.scale(import_image.img_panic_white_up_1, (35, 35))
+        self.panic_white_up_2 = pygame.transform.scale(import_image.img_panic_white_up_2, (35, 35))
+        self.panic_white_down_1 = pygame.transform.scale(import_image.img_panic_white_down_1, (35, 35))
+        self.panic_white_down_2 = pygame.transform.scale(import_image.img_panic_white_down_2, (35, 35))
 
         offset = (settings.CELL_SIZE - 35) // 2
 
@@ -132,7 +149,18 @@ class GhostMouvement:
 
 
 
-    def draw_ghost(self, red_direction, blue_direction, orange_direction, pink_direction, pause_state, dt):
+    def draw_ghost(
+            self,
+            red_direction,
+            blue_direction,
+            orange_direction,
+            pink_direction,
+            pause_state,
+            dt,
+            flashing,
+            flash_white
+        ):
+
         if self.cheat_mode is not None and self.cheat_mode.ghost_mode:
             red_direction = (0, 0)
             blue_direction = (0, 0)
@@ -156,57 +184,372 @@ class GhostMouvement:
         self.anim_timer_ghost_orange += dt
         self.anim_timer_ghost_pink += dt
 
-        if red_direction is None:
-            pass
-        elif red_direction == (0, -1):
-            self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_up_1, self.red_up_2)
-        elif red_direction == (0, 1):
-            self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_down_1, self.red_down_2)
-        elif red_direction == (-1, 0):
-            self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_left_1, self.red_left_2)
-        elif red_direction == (1, 0):
-            self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_right_1, self.red_right_2)
-        elif red_direction == (0, 0):
-            self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_up_1, self.red_up_2)
+        if self.ghosts["red"]["status"] == "flee":
+            if red_direction == (0, -1):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_up_1
+                    image_2 = self.panic_white_up_2
+                else:
+                    image_1 = self.panic_up_1
+                    image_2 = self.panic_up_2
 
-        if blue_direction is None:
-            pass
-        elif blue_direction == (0, -1):
-            self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_up_1, self.blue_up_2)
-        elif blue_direction == (0, 1):
-            self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_down_1, self.blue_down_2)
-        elif blue_direction == (-1, 0):
-            self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_left_1, self.blue_left_2)
-        elif blue_direction == (1, 0):
-            self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_right_1, self.blue_right_2)
-        elif blue_direction == (0, 0):
-            self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_up_1, self.blue_up_2)
+                self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(
+                    self.anim_timer_ghost_red,
+                    self.ghosts["red"]["reference_pos"],
+                    self.mouv_ghost_red,
+                    image_1,
+                    image_2
+                )
 
-        if orange_direction is None:
-            pass
-        elif orange_direction == (0, -1):
-            self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_up_1, self.orange_up_2)
-        elif orange_direction == (0, 1):
-            self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_down_1, self.orange_down_2)
-        elif orange_direction == (-1, 0):
-            self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_left_1, self.orange_left_2)
-        elif orange_direction == (1, 0):
-            self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_right_1, self.orange_right_2)
-        elif orange_direction == (0, 0):
-            self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_up_1, self.orange_up_2)
+            elif red_direction == (0, 1):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_down_1
+                    image_2 = self.panic_white_down_2
+                else:
+                    image_1 = self.panic_down_1
+                    image_2 = self.panic_down_2
 
-        if pink_direction is None:
-            pass        
-        elif pink_direction == (0, -1):
-            self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_up_1, self.pink_up_2)
-        elif pink_direction == (0, 1):
-            self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_down_1, self.pink_down_2)
-        elif pink_direction == (-1, 0):
-            self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_left_1, self.pink_left_2)
-        elif pink_direction == (1, 0):
-            self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_right_1, self.pink_right_2)
-        elif pink_direction == (0, 0):
-            self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_up_1, self.pink_up_2)
+                self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(
+                    self.anim_timer_ghost_red,
+                    self.ghosts["red"]["reference_pos"],
+                    self.mouv_ghost_red,
+                    image_1,
+                    image_2
+                )
+
+            elif red_direction == (-1, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_left_1
+                    image_2 = self.panic_white_left_2
+                else:
+                    image_1 = self.panic_left_1
+                    image_2 = self.panic_left_2
+
+                self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(
+                    self.anim_timer_ghost_red,
+                    self.ghosts["red"]["reference_pos"],
+                    self.mouv_ghost_red,
+                    image_1,
+                    image_2
+                )
+
+            elif red_direction == (1, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_right_1
+                    image_2 = self.panic_white_right_2
+                else:
+                    image_1 = self.panic_right_1
+                    image_2 = self.panic_right_2
+
+                self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(
+                    self.anim_timer_ghost_red,
+                    self.ghosts["red"]["reference_pos"],
+                    self.mouv_ghost_red,
+                    image_1,
+                    image_2
+                )
+
+            elif red_direction == (0, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_up_1
+                    image_2 = self.panic_white_up_2
+                else:
+                    image_1 = self.panic_up_1
+                    image_2 = self.panic_up_2
+
+                self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(
+                    self.anim_timer_ghost_red,
+                    self.ghosts["red"]["reference_pos"],
+                    self.mouv_ghost_red,
+                    image_1,
+                    image_2
+                )
+
+        else:
+            if red_direction == (0, -1):
+                self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_up_1, self.red_up_2)
+            elif red_direction == (0, 1):
+                self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_down_1, self.red_down_2)
+            elif red_direction == (-1, 0):
+                self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_left_1, self.red_left_2)
+            elif red_direction == (1, 0):
+                self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_right_1, self.red_right_2)
+            elif red_direction == (0, 0):
+                self.anim_timer_ghost_red, self.mouv_ghost_red = self.switch_image(self.anim_timer_ghost_red, self.ghosts["red"]["reference_pos"], self.mouv_ghost_red, self.red_up_1, self.red_up_2)
+
+        if self.ghosts["blue"]["status"] == "flee":
+            if blue_direction == (0, -1):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_up_1
+                    image_2 = self.panic_white_up_2
+                else:
+                    image_1 = self.panic_up_1
+                    image_2 = self.panic_up_2
+
+                self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(
+                    self.anim_timer_ghost_blue,
+                    self.ghosts["blue"]["reference_pos"],
+                    self.mouv_ghost_blue,
+                    image_1,
+                    image_2
+                )
+
+            elif blue_direction == (0, 1):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_down_1
+                    image_2 = self.panic_white_down_2
+                else:
+                    image_1 = self.panic_down_1
+                    image_2 = self.panic_down_2
+
+                self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(
+                    self.anim_timer_ghost_blue,
+                    self.ghosts["blue"]["reference_pos"],
+                    self.mouv_ghost_blue,
+                    image_1,
+                    image_2
+                )
+
+            elif blue_direction == (-1, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_left_1
+                    image_2 = self.panic_white_left_2
+                else:
+                    image_1 = self.panic_left_1
+                    image_2 = self.panic_left_2
+
+                self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(
+                    self.anim_timer_ghost_blue,
+                    self.ghosts["blue"]["reference_pos"],
+                    self.mouv_ghost_blue,
+                    image_1,
+                    image_2
+                )
+
+            elif blue_direction == (1, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_right_1
+                    image_2 = self.panic_white_right_2
+                else:
+                    image_1 = self.panic_right_1
+                    image_2 = self.panic_right_2
+
+                self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(
+                    self.anim_timer_ghost_blue,
+                    self.ghosts["blue"]["reference_pos"],
+                    self.mouv_ghost_blue,
+                    image_1,
+                    image_2
+                )
+
+            elif blue_direction == (0, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_up_1
+                    image_2 = self.panic_white_up_2
+                else:
+                    image_1 = self.panic_up_1
+                    image_2 = self.panic_up_2
+
+                self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(
+                    self.anim_timer_ghost_blue,
+                    self.ghosts["blue"]["reference_pos"],
+                    self.mouv_ghost_blue,
+                    image_1,
+                    image_2
+                )
+        else:
+            if blue_direction == (0, -1):
+                self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_up_1, self.blue_up_2)
+            elif blue_direction == (0, 1):
+                self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_down_1, self.blue_down_2)
+            elif blue_direction == (-1, 0):
+                self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_left_1, self.blue_left_2)
+            elif blue_direction == (1, 0):
+                self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_right_1, self.blue_right_2)
+            elif blue_direction == (0, 0):
+                self.anim_timer_ghost_blue, self.mouv_ghost_blue = self.switch_image(self.anim_timer_ghost_blue, self.ghosts["blue"]["reference_pos"], self.mouv_ghost_blue, self.blue_up_1, self.blue_up_2)
+
+        if self.ghosts["orange"]["status"] == "flee":
+            if orange_direction == (0, -1):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_up_1
+                    image_2 = self.panic_white_up_2
+                else:
+                    image_1 = self.panic_up_1
+                    image_2 = self.panic_up_2
+
+                self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(
+                    self.anim_timer_ghost_orange,
+                    self.ghosts["orange"]["reference_pos"],
+                    self.mouv_ghost_orange,
+                    image_1,
+                    image_2
+                )
+            elif orange_direction == (0, 1):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_down_1
+                    image_2 = self.panic_white_down_2
+                else:
+                    image_1 = self.panic_down_1
+                    image_2 = self.panic_down_2
+
+                self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(
+                    self.anim_timer_ghost_orange,
+                    self.ghosts["orange"]["reference_pos"],
+                    self.mouv_ghost_orange,
+                    image_1,
+                    image_2
+                )
+            elif orange_direction == (-1, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_left_1
+                    image_2 = self.panic_white_left_2
+                else:
+                    image_1 = self.panic_left_1
+                    image_2 = self.panic_left_2
+
+                self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(
+                    self.anim_timer_ghost_orange,
+                    self.ghosts["orange"]["reference_pos"],
+                    self.mouv_ghost_orange,
+                    image_1,
+                    image_2
+                )
+
+            elif orange_direction == (1, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_right_1
+                    image_2 = self.panic_white_right_2
+                else:
+                    image_1 = self.panic_right_1
+                    image_2 = self.panic_right_2
+
+                self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(
+                    self.anim_timer_ghost_orange,
+                    self.ghosts["orange"]["reference_pos"],
+                    self.mouv_ghost_orange,
+                    image_1,
+                    image_2
+                )
+
+            elif orange_direction == (0, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_up_1
+                    image_2 = self.panic_white_up_2
+                else:
+                    image_1 = self.panic_up_1
+                    image_2 = self.panic_up_2
+
+                self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(
+                    self.anim_timer_ghost_orange,
+                    self.ghosts["orange"]["reference_pos"],
+                    self.mouv_ghost_orange,
+                    image_1,
+                    image_2
+                )
+        else:
+            if orange_direction == (0, -1):
+                self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_up_1, self.orange_up_2)
+            elif orange_direction == (0, 1):
+                self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_down_1, self.orange_down_2)
+            elif orange_direction == (-1, 0):
+                self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_left_1, self.orange_left_2)
+            elif orange_direction == (1, 0):
+                self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_right_1, self.orange_right_2)
+            elif orange_direction == (0, 0):
+                self.anim_timer_ghost_orange, self.mouv_ghost_orange = self.switch_image(self.anim_timer_ghost_orange, self.ghosts["orange"]["reference_pos"], self.mouv_ghost_orange, self.orange_up_1, self.orange_up_2)
+
+        if self.ghosts["pink"]["status"] == "flee":
+            if pink_direction == (0, -1):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_up_1
+                    image_2 = self.panic_white_up_2
+                else:
+                    image_1 = self.panic_up_1
+                    image_2 = self.panic_up_2
+
+                self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(
+                    self.anim_timer_ghost_pink,
+                    self.ghosts["pink"]["reference_pos"],
+                    self.mouv_ghost_pink,
+                    image_1,
+                    image_2
+                )
+
+            elif pink_direction == (0, 1):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_down_1
+                    image_2 = self.panic_white_down_2
+                else:
+                    image_1 = self.panic_down_1
+                    image_2 = self.panic_down_2
+
+                self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(
+                    self.anim_timer_ghost_pink,
+                    self.ghosts["pink"]["reference_pos"],
+                    self.mouv_ghost_pink,
+                    image_1,
+                    image_2
+                )
+
+            elif pink_direction == (-1, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_left_1
+                    image_2 = self.panic_white_left_2
+                else:
+                    image_1 = self.panic_left_1
+                    image_2 = self.panic_left_2
+
+                self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(
+                    self.anim_timer_ghost_pink,
+                    self.ghosts["pink"]["reference_pos"],
+                    self.mouv_ghost_pink,
+                    image_1,
+                    image_2
+                )
+
+            elif pink_direction == (1, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_right_1
+                    image_2 = self.panic_white_right_2
+                else:
+                    image_1 = self.panic_right_1
+                    image_2 = self.panic_right_2
+
+                self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(
+                    self.anim_timer_ghost_pink,
+                    self.ghosts["pink"]["reference_pos"],
+                    self.mouv_ghost_pink,
+                    image_1,
+                    image_2
+                )
+
+            elif pink_direction == (0, 0):
+                if flashing and flash_white:
+                    image_1 = self.panic_white_up_1
+                    image_2 = self.panic_white_up_2
+                else:
+                    image_1 = self.panic_up_1
+                    image_2 = self.panic_up_2
+
+                self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(
+                    self.anim_timer_ghost_pink,
+                    self.ghosts["pink"]["reference_pos"],
+                    self.mouv_ghost_pink,
+                    image_1,
+                    image_2
+                )
+        else:
+            if pink_direction == (0, -1):
+                self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_up_1, self.pink_up_2)
+            elif pink_direction == (0, 1):
+                self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_down_1, self.pink_down_2)
+            elif pink_direction == (-1, 0):
+                self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_left_1, self.pink_left_2)
+            elif pink_direction == (1, 0):
+                self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_right_1, self.pink_right_2)
+            elif pink_direction == (0, 0):
+                self.anim_timer_ghost_pink, self.mouv_ghost_pink = self.switch_image(self.anim_timer_ghost_pink, self.ghosts["pink"]["reference_pos"], self.mouv_ghost_pink, self.pink_up_1, self.pink_up_2)
 
     def find_path(self, ghost_pos: tuple[int, int], player_pos, maze):
         queue = deque()
@@ -334,8 +677,14 @@ class GhostMouvement:
             self.move_ghost(ghost, ghost["direction"], dt)
             return
 
-        path = self.find_path(ghost_pos, player_pos, maze)
-        direction = self.get_next_direction(path)
+        if ghost["status"] == "flee":
+            direction = self.find_flee_direction(ghost, player_pos, maze)
+        else:
+            path = self.find_path(ghost_pos, player_pos, maze)
+            direction = self.get_next_direction(path)
+
+        if direction is None:
+            return
         
         if not self.check_wall(ghost_pos, direction, maze):
             return
@@ -380,3 +729,33 @@ class GhostMouvement:
 
         ghost_pos = ghost["maze_pos"]
         mapping_distance = self.create_distance_map(player_pos, maze)
+
+        directions = {
+            (0, -1): "north",
+            (0, 1): "south",
+            (-1, 0): "west",
+            (1, 0): "east"
+        }
+
+        max_distance = -1
+        best_direction = None
+
+        for direction, direction_name in directions.items():
+            next_x = ghost_pos[0] + direction[0]
+            next_y = ghost_pos[1] + direction[1]
+            next_pos = (next_x, next_y)
+            if not self.check_wall(ghost_pos, direction, maze):
+                continue
+            if next_pos not in mapping_distance:
+                continue
+            candidate_distance = mapping_distance[next_pos]
+
+            if candidate_distance > max_distance:
+                max_distance = candidate_distance
+                best_direction = direction
+
+            elif candidate_distance == max_distance:
+                if direction == ghost["direction"]:
+                    best_direction = direction
+
+        return best_direction

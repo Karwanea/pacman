@@ -50,3 +50,23 @@ img_pink_right_2 = pygame.image.load("./image/pink_right_2.png")
 img_pink_left_2 = pygame.image.load("./image/pink_left_2.png")
 img_pink_up_2 = pygame.image.load("./image/pink_up_2.png")
 img_pink_down_2 = pygame.image.load("./image/pink_down_2.png")
+
+img_panic_right_1 = pygame.image.load("./image/panic_right_1_dotmouth.png")
+img_panic_left_1 = pygame.image.load("./image/panic_left_1_dotmouth.png")
+img_panic_up_1 = pygame.image.load("./image/panic_up_1_dotmouth.png")
+img_panic_down_1 = pygame.image.load("./image/panic_down_1_dotmouth.png")
+
+img_panic_right_2 = pygame.image.load("./image/panic_right_2_dotmouth.png")
+img_panic_left_2 = pygame.image.load("./image/panic_left_2_dotmouth.png")
+img_panic_up_2 = pygame.image.load("./image/panic_up_2_dotmouth.png")
+img_panic_down_2 = pygame.image.load("./image/panic_down_2_dotmouth.png")
+
+img_panic_white_right_1 = pygame.image.load("./image/panic_right_1_white_dotmouth.png")
+img_panic_white_left_1 = pygame.image.load("./image/panic_left_1_white_dotmouth.png")
+img_panic_white_up_1 = pygame.image.load("./image/panic_up_1_white_dotmouth.png")
+img_panic_white_down_1 = pygame.image.load("./image/panic_down_1_white_dotmouth.png")
+
+img_panic_white_right_2 = pygame.image.load("./image/panic_right_2_white_dotmouth.png")
+img_panic_white_left_2 = pygame.image.load("./image/panic_left_2_white_dotmouth.png")
+img_panic_white_up_2 = pygame.image.load("./image/panic_up_2_white_dotmouth.png")
+img_panic_white_down_2 = pygame.image.load("./image/panic_down_2_white_dotmouth.png")

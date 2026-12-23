@@ -8,6 +8,10 @@ class GameMode:
         self.super_mode = False
         self.super_mode_timer = 0
         self.cheat_mode = None
+        self.flashing = False
+        self.flash_timer = 0
+        self.flash_interval = 0.15
+        self.flash_white = False
 
     def check_collision(self, player, ghosts):
         #pygame.Rect(x, y, width, height)
@@ -45,20 +49,43 @@ class GameMode:
             return "player_hit", ghost
     
 
-    def activate_super_mode(self):
+    def activate_super_mode(self, ghosts):
         self.super_mode = True
         self.super_mode_timer = settings.SUPER_MODE_DURATION
 
-    def update_super_mode(self, dt):
+        for ghost in ghosts.values():
+            if ghost["status"] != "eaten":
+                ghost["status"] = "flee"
+
+    def update_super_mode(self, dt, ghosts):
         if self.super_mode:
             self.super_mode_timer -= dt
 
             if self.super_mode_timer <= 0:
                 self.super_mode = False
                 self.super_mode_timer = 0
+                self.flashing = False
+                self.flash_timer = 0
+                self.flash_white = False
+
+                for ghost in ghosts.values():
+                    if ghost["status"] == "flee":
+                        ghost["status"] = "chase"
+            elif self.super_mode_timer <= 2:
+                self.flashing = True
+                self.flash_timer += dt
+
+                if self.flash_timer >= self.flash_interval:
+                    self.flash_timer = 0
+                    self.flash_white = not self.flash_white
+
+            else:
+                self.flashing = False
+                self.flash_timer = 0
+                self.flash_white = False
 
     def eat_ghost(self, ghost):
-        if ghost["status"] == "chase":
+        if ghost["status"] == "flee":
             ghost["status"] = "eaten"
             ghost["respawn_timer"] = settings.GHOST_RESPAWN_DURATION
             return True
@@ -79,7 +106,7 @@ class GameMode:
                     settings.MARGIN_X + spawn_x * settings.CELL_SIZE + offset,
                     settings.MARGIN_Y + spawn_y * settings.CELL_SIZE + offset
                 )
-                ghost["status"] = "chase"
+                ghost["status"] = "flee" if self.super_mode else "chase"
                 ghost["respawn_timer"] = 0
 
     def all_ghosts_respawn(self, ghosts):

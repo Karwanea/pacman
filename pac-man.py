@@ -378,10 +378,15 @@ class Game:
                     self.dt
                 )
 
-                self.game_mode.update_super_mode(self.dt)
+                self.game_mode.update_super_mode(
+                    self.dt,
+                    self.ghost.ghosts
+                )
 
                 if self.player_pos in self.super_pacgum_pos:
-                    self.game_mode.activate_super_mode()
+                    self.game_mode.activate_super_mode(
+                        self.ghost.ghosts
+                    )
 
                 if self.cheatmode_statu == True:
                     self.game_mode.activate_cheat_mode()
@@ -423,7 +428,9 @@ class Game:
                     self.ghost.ghosts["orange"]["direction"],
                     self.ghost.ghosts["pink"]["direction"],
                     False,
-                    self.dt
+                    self.dt,
+                    self.game_mode.flashing,
+                    self.game_mode.flash_white
                 )
                 self.pacgum_obj.draw_pacgum(
                     self.screen,
