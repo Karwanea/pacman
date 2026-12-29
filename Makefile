@@ -3,12 +3,21 @@ VENV = .venv
 VENV_PYTHON = $(VENV)/bin/python
 
 
-
 all: run
 
+install: $(VENV)/bin/python
+
+$(VENV)/bin/python: 
+	$(PYTHON) -m venv $(VENV)
+	$(VENV_PYTHON) -m pip install pygame json5
+	touch $@
+
+
 run: install
+		$(VENV_PYTHON) pac-man.py config.json
 
 debug: install
+		$(VENV_PYTHON) -m pdb pac-man.py config.json
 
 clean:
 	@echo "petit coup de propre"
@@ -25,4 +34,4 @@ lint-strict:
 	flake8 .
 	mypy . --strict
 
-test minseok
+.PHONY: all install run debug clean lint lint-strict
