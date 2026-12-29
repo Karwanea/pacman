@@ -245,6 +245,13 @@ class CheatMode:
 
     def handle_events(self, event):
         if event.type == pygame.KEYDOWN:
+            # if event.key in (pygame.K_KP_MINUS, pygame.K_MINUS):
+            #     if settings.ACTUAL_LEVEL > 1:
+            #         settings.ACTUAL_LEVEL -= 1
+
+            # elif event.key in (pygame.K_KP_PLUS, pygame.K_PLUS):
+            #     if settings.ACTUAL_LEVEL < 10:
+            #         settings.ACTUAL_LEVEL += 1
             if self.minus_level == False and event.key == pygame.K_KP_MINUS:
                 self.minus_level = True
                 if settings.ACTUAL_LEVEL >= 2:

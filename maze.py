@@ -1,6 +1,7 @@
 from mazegenerator import MazeGenerator
 import settings
 import pygame
+import random
 
 
 class Maze:
@@ -150,7 +151,7 @@ class WriteDuringTheMaze:
         self.time_text = self.font.render(f"time : {int(self.time)}", True, "white")
         self.time_text_pos= self.time_text.get_rect(center=(self.middle_x - 100, self.middle_y - 500))
         self.screen.blit(self.time_text, self.time_text_pos)
-        return self.time
+        # return self.time
         
         
     def draw_lifes(self, lifes):
@@ -163,3 +164,47 @@ class WriteDuringTheMaze:
             self.level_text = self.font.render(f"level : {settings.ACTUAL_LEVEL}", True, "white")
             self.level_text_pos= self.level_text.get_rect(center=(self.middle_x, self.middle_y + 500))
             self.screen.blit(self.level_text, self.level_text_pos)
+
+
+
+class LevelManager:
+
+    def __init__(self
+    ):
+        self.level = settings.ACTUAL_LEVEL
+        self.times = settings.ACTUAL_TIMES
+
+
+    def level_manager(self):
+        settings.ACTUAL_LEVEL += 1
+        self.seed_manager()
+        self.times_manager()
+
+
+    def seed_manager(self):
+        if settings.ACTUAL_LEVEL == 1:
+            settings.MAZE_SEED = 44
+        elif settings.ACTUAL_LEVEL >= 2 and settings.ACTUAL_LEVEL <= 10:
+            settings.MAZE_SEED = random.randint(1, 1000)
+
+    def times_manager(self):
+        if settings.ACTUAL_LEVEL == 1:
+            settings.ACTUAL_TIMES = 300
+        elif settings.ACTUAL_LEVEL == 2:
+            settings.ACTUAL_TIMES = 280
+        elif settings.ACTUAL_LEVEL == 3:
+            settings.ACTUAL_TIMES = 260
+        elif settings.ACTUAL_LEVEL == 4:
+            settings.ACTUAL_TIMES = 240
+        elif settings.ACTUAL_LEVEL == 5:
+            settings.ACTUAL_TIMES = 220
+        elif settings.ACTUAL_LEVEL == 6:
+            settings.ACTUAL_TIMES = 200
+        elif settings.ACTUAL_LEVEL == 7:
+            settings.ACTUAL_TIMES = 180
+        elif settings.ACTUAL_LEVEL == 8:
+            settings.ACTUAL_TIMES = 160
+        elif settings.ACTUAL_LEVEL == 9:
+            settings.ACTUAL_TIMES = 120
+        elif settings.ACTUAL_LEVEL == 10:
+            settings.ACTUAL_TIMES = 90

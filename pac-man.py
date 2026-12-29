@@ -3,7 +3,7 @@ from pygame import Surface
 from pac_ghost_mouv import FirstMaze, CheatMode
 import json
 import random
-from maze import Maze, WriteDuringTheMaze
+from maze import Maze, WriteDuringTheMaze, LevelManager
 from pac_gum import Pacgum
 from player import Player
 from ghost import GhostMouvement
@@ -261,7 +261,8 @@ class Game:
         self.game_over_timer = 3.0
         self.player = Player(self.player_pos, self.pacman_mode)
         self.ghost = GhostMouvement(self.screen)
-
+        self.level_manager = LevelManager()
+        self.loaded_level = settings.ACTUAL_LEVEL
         self.game_mode = GameMode()
 
         self.dt = self.clock.tick(settings.FPS) / 1000
@@ -269,6 +270,15 @@ class Game:
         self.score = 0
 
         self.time = None
+
+    def load_level(self):
+        self.maze_obj = Maze()
+        self.maze = self.maze_obj.maze
+        self.pacgum_obj = Pacgum(self.maze)
+        self.player = Player(self.player_pos, self.pacman_mode)
+        self.ghost = GhostMouvement(self.screen)
+        self.pacgum_pos, self.super_pacgum_pos = self.pacgum_obj.pacgum_positions()
+
 
     def draw_menu(self):
         self.screen.fill("black")
@@ -318,6 +328,132 @@ class Game:
                 self.cheat_mode.handle_events(event)
 
 
+    def play_game(self):
+        self.player.move(self.maze_obj, self.dt)
+        self.player.update_animation(self.dt)
+        self.player_pos = (self.player.maze_x, self.player.maze_y)
+
+        self.ghost.update_ghost(
+            self.ghost.ghosts["red"],
+            self.player_pos,
+            self.maze_obj,
+            self.dt
+        )
+        self.game_mode.update_ghost_respawn(
+            self.ghost.ghosts["red"],
+            self.dt
+        )
+
+        self.ghost.update_ghost(
+            self.ghost.ghosts["blue"],
+            self.player_pos,
+            self.maze_obj,
+            self.dt
+        )
+        self.game_mode.update_ghost_respawn(
+            self.ghost.ghosts["blue"],
+            self.dt
+        )
+
+        self.ghost.update_ghost(
+            self.ghost.ghosts["orange"],
+            self.player_pos,
+            self.maze_obj,
+            self.dt
+        )
+        self.game_mode.update_ghost_respawn(
+            self.ghost.ghosts["orange"],
+            self.dt
+        )
+
+        self.ghost.update_ghost(
+            self.ghost.ghosts["pink"],
+            self.player_pos,
+            self.maze_obj,
+            self.dt
+        )
+        self.game_mode.update_ghost_respawn(
+            self.ghost.ghosts["pink"],
+            self.dt
+        )
+
+        self.game_mode.update_super_mode(
+            self.dt,
+            self.ghost.ghosts
+        )
+
+        if self.player_pos in self.super_pacgum_pos:
+            self.game_mode.activate_super_mode(
+                self.ghost.ghosts
+            )
+
+        if self.cheatmode_statu == True:
+            self.game_mode.activate_cheat_mode()
+
+        elif self.cheatmode_statu == False:
+            self.game_mode.deactivate_cheat_mode()
+
+
+        self.pacgum_pos, self.super_pacgum_pos, self.score = self.pacgum_obj.eat_pacgum(
+                    self.player_pos,
+                    self.pacgum_pos,
+                    self.super_pacgum_pos,
+                    self.score
+                )
+
+        ghost, collided = self.game_mode.check_collision(
+            self.player,
+            self.ghost.ghosts
+        )
+
+        if collided:
+            event, ghost = self.game_mode.handle_collision(ghost)
+
+            if event == "ghost_eaten":
+                if self.game_mode.eat_ghost(ghost):
+                    self.score += settings.GHOST_SCORE
+            elif event == "player_hit":
+                self.lifes -= 1
+                self.player.respawn_pac()
+                self.game_mode.all_ghosts_respawn(self.ghost.ghosts)
+
+        self.maze_obj.draw_maze(self.screen)
+        self.player.draw(self.screen)
+        self.ghost.draw_ghost(
+            self.ghost.ghosts["red"]["direction"],
+            self.ghost.ghosts["blue"]["direction"],
+            self.ghost.ghosts["orange"]["direction"],
+            self.ghost.ghosts["pink"]["direction"],
+            False,
+            self.dt,
+            self.game_mode.flashing,
+            self.game_mode.flash_white
+        )
+        self.pacgum_obj.draw_pacgum(
+            self.screen,
+            self.pacgum_pos,
+            self.super_pacgum_pos
+        )
+        self.write_during_the_maze.draw_score(self.score)
+        # settings.ACTUAL_TIMES = 
+        self.write_during_the_maze.draw_time(self.dt, settings.ACTUAL_TIMES, pause_state=False)
+        self.write_during_the_maze.draw_lifes(self.lifes)
+        self.write_during_the_maze.draw_level()
+        # self.level_mode, self.ghost_mode, self.pacman_mode = self.cheat_mode.cheat_activate()
+        self.cheatmode_statu = self.cheat_mode.cheat_activate()
+
+        if settings.ACTUAL_TIMES<= 0:
+            print("time's done")
+            self.state = "no_more_time_screen"
+
+        if self.lifes == 0:
+            self.state = "no_more_life_screen"
+
+        if not self.pacgum_pos and not self.super_pacgum_pos:
+            self.state = "level_finished"
+        
+
+
     def run(self) -> None:
         while self.running:
             self.dt = self.clock.tick(settings.FPS) / 1000
@@ -330,129 +466,128 @@ class Game:
             elif self.state == "user_input":
                 self.input_user.draw_play_game(self.screen)
             elif self.state == "play_game_screen":
-                self.player.move(self.maze_obj, self.dt)
-                self.player.update_animation(self.dt)
-                self.player_pos = (self.player.maze_x, self.player.maze_y)
+                self.play_game()
+                # self.player.move(self.maze_obj, self.dt)
+                # self.player.update_animation(self.dt)
+                # self.player_pos = (self.player.maze_x, self.player.maze_y)
 
-                self.ghost.update_ghost(
-                    self.ghost.ghosts["red"],
-                    self.player_pos,
-                    self.maze_obj,
-                    self.dt
-                )
-                self.game_mode.update_ghost_respawn(
-                    self.ghost.ghosts["red"],
-                    self.dt
-                )
+                # self.ghost.update_ghost(
+                #     self.ghost.ghosts["red"],
+                #     self.player_pos,
+                #     self.maze_obj,
+                #     self.dt
+                # )
+                # self.game_mode.update_ghost_respawn(
+                #     self.ghost.ghosts["red"],
+                #     self.dt
+                # )
 
-                self.ghost.update_ghost(
-                    self.ghost.ghosts["blue"],
-                    self.player_pos,
-                    self.maze_obj,
-                    self.dt
-                )
-                self.game_mode.update_ghost_respawn(
-                    self.ghost.ghosts["blue"],
-                    self.dt
-                )
+                # self.ghost.update_ghost(
+                #     self.ghost.ghosts["blue"],
+                #     self.player_pos,
+                #     self.maze_obj,
+                #     self.dt
+                # )
+                # self.game_mode.update_ghost_respawn(
+                #     self.ghost.ghosts["blue"],
+                #     self.dt
+                # )
 
-                self.ghost.update_ghost(
-                    self.ghost.ghosts["orange"],
-                    self.player_pos,
-                    self.maze_obj,
-                    self.dt
-                )
-                self.game_mode.update_ghost_respawn(
-                    self.ghost.ghosts["orange"],
-                    self.dt
-                )
+                # self.ghost.update_ghost(
+                #     self.ghost.ghosts["orange"],
+                #     self.player_pos,
+                #     self.maze_obj,
+                #     self.dt
+                # )
+                # self.game_mode.update_ghost_respawn(
+                #     self.ghost.ghosts["orange"],
+                #     self.dt
+                # )
 
-                self.ghost.update_ghost(
-                    self.ghost.ghosts["pink"],
-                    self.player_pos,
-                    self.maze_obj,
-                    self.dt
-                )
-                self.game_mode.update_ghost_respawn(
-                    self.ghost.ghosts["pink"],
-                    self.dt
-                )
+                # self.ghost.update_ghost(
+                #     self.ghost.ghosts["pink"],
+                #     self.player_pos,
+                #     self.maze_obj,
+                #     self.dt
+                # )
+                # self.game_mode.update_ghost_respawn(
+                #     self.ghost.ghosts["pink"],
+                #     self.dt
+                # )
 
-                self.game_mode.update_super_mode(
-                    self.dt,
-                    self.ghost.ghosts
-                )
+                # self.game_mode.update_super_mode(
+                #     self.dt,
+                #     self.ghost.ghosts
+                # )
 
-                if self.player_pos in self.super_pacgum_pos:
-                    self.game_mode.activate_super_mode(
-                        self.ghost.ghosts
-                    )
+                # if self.player_pos in self.super_pacgum_pos:
+                #     self.game_mode.activate_super_mode(
+                #         self.ghost.ghosts
+                #     )
 
-                if self.cheatmode_statu == True:
-                    self.game_mode.activate_cheat_mode()
+                # if self.cheatmode_statu == True:
+                #     self.game_mode.activate_cheat_mode()
 
-                elif self.cheatmode_statu == False:
-                    self.game_mode.deactivate_cheat_mode()
-
-                # elif not self.cheat_mode and self.player_pos not in self.super_pacgum_pos:
+                # elif self.cheatmode_statu == False:
+                #     self.game_mode.deactivate_cheat_mode()
 
 
-                self.pacgum_pos, self.super_pacgum_pos, self.score = self.pacgum_obj.eat_pacgum(
-                            self.player_pos,
-                            self.pacgum_pos,
-                            self.super_pacgum_pos,
-                            self.score
-                        )
+                # self.pacgum_pos, self.super_pacgum_pos, self.score = self.pacgum_obj.eat_pacgum(
+                #             self.player_pos,
+                #             self.pacgum_pos,
+                #             self.super_pacgum_pos,
+                #             self.score
+                #         )
 
-                ghost, collided = self.game_mode.check_collision(
-                    self.player,
-                    self.ghost.ghosts
-                )
+                # ghost, collided = self.game_mode.check_collision(
+                #     self.player,
+                #     self.ghost.ghosts
+                # )
 
-                if collided:
-                    event, ghost = self.game_mode.handle_collision(ghost)
+                # if collided:
+                #     event, ghost = self.game_mode.handle_collision(ghost)
 
-                    if event == "ghost_eaten":
-                        if self.game_mode.eat_ghost(ghost):
-                            self.score += settings.GHOST_SCORE
-                    elif event == "player_hit":
-                        self.lifes -= 1
-                        self.player.respawn_pac()
-                        self.game_mode.all_ghosts_respawn(self.ghost.ghosts)
+                #     if event == "ghost_eaten":
+                #         if self.game_mode.eat_ghost(ghost):
+                #             self.score += settings.GHOST_SCORE
+                #     elif event == "player_hit":
+                #         self.lifes -= 1
+                #         self.player.respawn_pac()
+                #         self.game_mode.all_ghosts_respawn(self.ghost.ghosts)
 
-                self.maze_obj.draw_maze(self.screen)
-                self.player.draw(self.screen)
-                self.ghost.draw_ghost(
-                    self.ghost.ghosts["red"]["direction"],
-                    self.ghost.ghosts["blue"]["direction"],
-                    self.ghost.ghosts["orange"]["direction"],
-                    self.ghost.ghosts["pink"]["direction"],
-                    False,
-                    self.dt,
-                    self.game_mode.flashing,
-                    self.game_mode.flash_white
-                )
-                self.pacgum_obj.draw_pacgum(
-                    self.screen,
-                    self.pacgum_pos,
-                    self.super_pacgum_pos
-                )
-                self.write_during_the_maze.draw_score(self.score)
-                self.time = self.write_during_the_maze.draw_time(self.dt, self.time_start, pause_state=False)
-                self.write_during_the_maze.draw_lifes(self.lifes)
-                self.write_during_the_maze.draw_level()
-                # self.level_mode, self.ghost_mode, self.pacman_mode = self.cheat_mode.cheat_activate()
-                self.cheatmode_statu = self.cheat_mode.cheat_activate()
+                # self.maze_obj.draw_maze(self.screen)
+                # self.player.draw(self.screen)
+                # self.ghost.draw_ghost(
+                #     self.ghost.ghosts["red"]["direction"],
+                #     self.ghost.ghosts["blue"]["direction"],
+                #     self.ghost.ghosts["orange"]["direction"],
+                #     self.ghost.ghosts["pink"]["direction"],
+                #     False,
+                #     self.dt,
+                #     self.game_mode.flashing,
+                #     self.game_mode.flash_white
+                # )
+                # self.pacgum_obj.draw_pacgum(
+                #     self.screen,
+                #     self.pacgum_pos,
+                #     self.super_pacgum_pos
+                # )
+                # self.write_during_the_maze.draw_score(self.score)
+                # self.time = self.write_during_the_maze.draw_time(self.dt, self.time_start, pause_state=False)
+                # self.write_during_the_maze.draw_lifes(self.lifes)
+                # self.write_during_the_maze.draw_level()
+                # # self.level_mode, self.ghost_mode, self.pacman_mode = self.cheat_mode.cheat_activate()
+                # self.cheatmode_statu = self.cheat_mode.cheat_activate()
 
-                if self.time <= 0:
-                    print("time's done")
-                    self.state = "no_more_time_screen"
+                # if self.time <= 0:
+                #     print("time's done")
+                #     self.state = "no_more_time_screen"
 
-                if self.lifes == 0:
-                    self.state = "no_more_life_screen"
+                # if self.lifes == 0:
+                #     self.state = "no_more_life_screen"
 
-                if not self.pacgum_pos and not self.super_pacgum_pos:
-                    self.state = "level_finished"
+                # if not self.pacgum_pos and not self.super_pacgum_pos:
+                #     self.state = "level_finished"
 
 
             elif self.state == "pause_screen":
@@ -506,12 +641,33 @@ class Game:
                     self.state = "user_input"
 
             elif self.state == "level_finished":
+                if settings.ACTUAL_LEVEL <= 9:
+                    self.level_manager.level_manager()
+                    self.load_level()
+                    self.state = "play_game_screen"
+                elif settings.ACTUAL_LEVEL == 10:
+                    self.state = "game_finished"
+            
+
+            elif self.state == "game_finished":
                 self.end_game.you_did_it()
                 self.game_over_timer -= self.dt
                 self.final_score = self.score
                 if self.game_over_timer <= 0:
                     self.state = "user_input"
 
+            if settings.ACTUAL_LEVEL != self.loaded_level:
+                
+                if settings.ACTUAL_LEVEL <= 10:
+                    if settings.ACTUAL_LEVEL == 1:
+                        settings.MAZE_SEED = 44
+                    elif settings.ACTUAL_LEVEL >= 2 and settings.ACTUAL_LEVEL <= 10:
+                        settings.MAZE_SEED = random.randint(1, 1000)
+                    self.load_level()
+                    self.loaded_level = settings.ACTUAL_LEVEL
+                    self.state = "play_game_screen"
+                elif settings.ACTUAL_LEVEL > 10:
+                    self.state = "game_finished"
             pygame.display.flip()
         pygame.quit()
 

@@ -21,6 +21,7 @@ GHOST_SPEED = 100
 
 # Levels settings
 ACTUAL_LEVEL = 1
+ACTUAL_TIMES = 300
 
 # Game settings
 FPS = 55

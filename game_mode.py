@@ -85,7 +85,7 @@ class GameMode:
                 self.flash_white = False
 
     def eat_ghost(self, ghost):
-        if ghost["status"] == "flee":
+        if ghost["status"] == "flee" or (self.cheat_mode and ghost["status"] == "chase"):
             ghost["status"] = "eaten"
             ghost["respawn_timer"] = settings.GHOST_RESPAWN_DURATION
             return True
