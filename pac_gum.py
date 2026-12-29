@@ -135,21 +135,21 @@ class Pacgum:
                 )
 
         for x, y in super_pacgum_pos:
-                center_x = (
-                    settings.MARGIN_X
-                    + x * settings.CELL_SIZE
-                    + settings.CELL_SIZE // 2
-                )
+            center_x = (
+                settings.MARGIN_X
+                + x * settings.CELL_SIZE
+                + settings.CELL_SIZE // 2
+            )
 
-                center_y = (
-                    settings.MARGIN_Y
-                    + y * settings.CELL_SIZE
-                    + settings.CELL_SIZE // 2
-                )
+            center_y = (
+                settings.MARGIN_Y
+                + y * settings.CELL_SIZE
+                + settings.CELL_SIZE // 2
+            )
 
-                pygame.draw.circle(
-                    screen,
-                    (255, 190, 40),
-                    (center_x, center_y),
-                    7
-                )
+            pygame.draw.circle(
+                screen,
+                (255, 190, 40),
+                (center_x, center_y),
+                7
+            )

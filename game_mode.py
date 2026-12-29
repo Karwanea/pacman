@@ -14,7 +14,7 @@ class GameMode:
         self.flash_white = False
 
     def check_collision(self, player, ghosts):
-        #pygame.Rect(x, y, width, height)
+        # pygame.Rect(x, y, width, height)
         player_rect = pygame.Rect(
             player.player_x,
             player.player_y,
@@ -47,7 +47,6 @@ class GameMode:
             return "ghost_eaten", ghost
         else:
             return "player_hit", ghost
-    
 
     def activate_super_mode(self, ghosts):
         self.super_mode = True
@@ -85,7 +84,10 @@ class GameMode:
                 self.flash_white = False
 
     def eat_ghost(self, ghost):
-        if ghost["status"] == "flee" or (self.cheat_mode and ghost["status"] == "chase"):
+        if (
+            ghost["status"] == "flee"
+            or (self.cheat_mode and ghost["status"] == "chase")
+        ):
             ghost["status"] = "eaten"
             ghost["respawn_timer"] = settings.GHOST_RESPAWN_DURATION
             return True
@@ -122,7 +124,6 @@ class GameMode:
                 settings.MARGIN_Y + spawn_y * settings.CELL_SIZE + offset
             )
             ghost["status"] = "chase"
-    
 
     def activate_cheat_mode(self):
         self.cheat_mode = True

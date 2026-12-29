@@ -11,10 +11,9 @@ class Player:
         self.animation_delay = 0.15
         self.mouth_open = True
         self.pacman_mode = pacman_mode
-        if self.pacman_mode == True:
-            settings.PLAYER_SPEED += 15
-        
 
+        if self.pacman_mode:
+            settings.PLAYER_SPEED += 15
 
         self.player_x = (
             settings.MARGIN_X
@@ -74,11 +73,8 @@ class Player:
             # elif self.cheat_pressed == True and keys[pygame.K_KP_PERIOD]:
             #     self.cheat_pressed = False
 
-
-
     def update_position(self, dt):
         distance = settings.PLAYER_SPEED * dt
-
         if self.way == "east":
             self.player_x += distance
         elif self.way == "west":
