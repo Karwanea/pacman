@@ -134,6 +134,9 @@ class WriteDuringTheMaze:
         )
         self.screen.blit(self.score_text, self.score_text_pos)
 
+    def reset_timer(self):
+        self.timer_initializer = False
+
     def draw_time(self, dt, time_start, pause_state):
         if not self.timer_initializer:
             self.time = time_start
@@ -153,7 +156,7 @@ class WriteDuringTheMaze:
         )
 
         self.screen.blit(self.time_text, self.time_text_pos)
-#        # return self.time
+        return self.time
 
     def draw_lifes(self, lifes):
         self.lifes_text = self.font.render(

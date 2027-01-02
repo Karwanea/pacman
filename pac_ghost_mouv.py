@@ -561,39 +561,3 @@ class CheatMode:
             settings.GHOST_SPEED = 100
         # return self.level_mode, self.ghost_mode, self.pacman_mode
         return self.cheat_mode
-
-
-class FirstMaze:
-    def __init__(self, screen):
-        self.screen = screen
-        # self.pause_state = pause_state
-        self.lifes = 3
-        self.cheat_mode = CheatMode()
-        self.pacman = PacMan(self.screen, self.cheat_mode, self.lifes)
-        self.ghost_mouvement = GhostMouvement(self.screen, self.cheat_mode)
-        self.MAZE_WIDTH = 800
-        self.MAZE_HEIGHT = 800
-        self.middle_x = self.screen.get_width() / 2
-        self.middle_y = self.screen.get_height() / 2
-        self.circle_pos = pygame.Vector2(self.middle_x, self.middle_y)
-        self.rect_pos = pygame.Rect(200, 200, 800, 800)
-        self.screen.fill("black")
-
-    def maze_limite(self, pause_state):
-        pygame.draw.circle(self.screen, "red", self.circle_pos, 40)
-        pygame.draw.rect(self.screen, "red", self.rect_pos, 2)
-# self.level_mode, self.ghost_mode, self.pacman_mode
-# = self.cheat_mode.cheat_activate()
-        self.cheat_mode.cheat_activate()
-        red_direction = (0, -1)
-        blue_direction = (0, 1)
-        orange_direction = (-1, 0)
-        pink_direction = (1, 0)
-        self.ghost_mouvement.draw_ghost(
-            red_direction,
-            blue_direction,
-            orange_direction,
-            pink_direction,
-            pause_state
-        )
-        self.pacman.pacman_nouvement(pause_state)

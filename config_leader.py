@@ -21,6 +21,7 @@ def load_config(config_path: str) -> dict[str, Any]:
         print(f"Configuration error: {error}")
         return {}
 
+
 if __name__ == "__main__":
     config = load_config("config.json")
 

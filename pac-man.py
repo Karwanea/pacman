@@ -310,6 +310,7 @@ class Game:
         self.pacgum_pos, self.super_pacgum_pos = (
             self.pacgum_obj.pacgum_positions()
         )
+        self.write_during_the_maze.reset_timer()
 
     def draw_menu(self):
         self.screen.fill("black")
@@ -346,6 +347,15 @@ class Game:
             if self.state == "menu_screen":
                 if self.play_button.is_clicked(event):
                     self.state = "play_game_screen"
+                    settings.ACTUAL_LEVEL = 1
+                    self.score = 0
+                    self.lifes = 3
+                    settings.ACTUAL_TIMES = 300
+                    settings.MAZE_SEED = 44
+                    self.input_user.text_write = ""
+                    self.input_user.finished = False
+                    self.input_user.too_many_caractere = False
+                    self.load_level()
                 elif self.score_button.is_clicked(event):
                     self.state = "high_score_screen"
 
@@ -478,7 +488,7 @@ class Game:
             self.super_pacgum_pos
         )
         self.write_during_the_maze.draw_score(self.score)
-        self.write_during_the_maze.draw_time(
+        settings.ACTUAL_TIMES = self.write_during_the_maze.draw_time(
             self.dt,
             settings.ACTUAL_TIMES,
             pause_state=False
@@ -510,13 +520,12 @@ class Game:
                 self.input_user.draw_play_game(self.screen)
             elif self.state == "play_game_screen":
                 self.play_game()
-
             elif self.state == "pause_screen":
                 # self.playgame.maze_limite(pause_state=True)
                 self.maze_obj.draw_maze(self.screen)
                 self.player.draw(self.screen)
                 self.write_during_the_maze.draw_score(self.score)
-                self.time = self.write_during_the_maze.draw_time(
+                settings.ACTUAL_TIMES = self.write_during_the_maze.draw_time(
                     self.dt,
                     self.time_start,
                     pause_state=True
@@ -529,8 +538,10 @@ class Game:
                     self.ghost.ghosts["blue"]["direction"],
                     self.ghost.ghosts["orange"]["direction"],
                     self.ghost.ghosts["pink"]["direction"],
-                    False,
-                    self.dt
+                    True,
+                    self.dt,
+                    self.game_mode.flashing,
+                    self.game_mode.flash_white
                 )
 
                 self.pacgum_obj.draw_pacgum(
@@ -547,7 +558,7 @@ class Game:
                     self.final_score = self.score
                     self.state = "user_input"
                     self.pause_state = False
-                elif not self.confirmation:
+                elif self.confirmation is False:
                     self.state = "play_game_screen"
                     self.pause_state = False
 
@@ -589,6 +600,8 @@ class Game:
                         and settings.ACTUAL_LEVEL <= 10
                     ):
                         settings.MAZE_SEED = random.randint(1, 1000)
+                    self.level_manager.times_manager()
+                    self.write_during_the_maze.reset_timer()
                     self.load_level()
                     self.loaded_level = settings.ACTUAL_LEVEL
                     self.state = "play_game_screen"
